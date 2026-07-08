@@ -339,6 +339,13 @@ export const erc20Abi = [
   },
   {
     type: "function",
+    name: "totalSupply",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
     name: "approve",
     stateMutability: "nonpayable",
     inputs: [
@@ -356,6 +363,24 @@ export const erc20Abi = [
       { name: "spender", type: "address" },
     ],
     outputs: [{ type: "uint256" }],
+  },
+] as const;
+
+export const poolAbi = [
+  {
+    type: "function",
+    name: "slot0",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [
+      { name: "sqrtPriceX96", type: "uint160" },
+      { name: "tick", type: "int24" },
+      { name: "observationIndex", type: "uint16" },
+      { name: "observationCardinality", type: "uint16" },
+      { name: "observationCardinalityNext", type: "uint16" },
+      { name: "feeProtocol", type: "uint8" },
+      { name: "unlocked", type: "bool" },
+    ],
   },
 ] as const;
 
@@ -400,5 +425,111 @@ export const splitterAbi = [
     stateMutability: "nonpayable",
     inputs: [],
     outputs: [],
+  },
+] as const;
+
+export const instantLauncherAbi = [
+  {
+    type: "event",
+    name: "InstantLaunched",
+    inputs: [
+      { name: "launchId", type: "uint256", indexed: true },
+      { name: "token", type: "address", indexed: true },
+      { name: "pool", type: "address", indexed: true },
+      { name: "creator", type: "address", indexed: false },
+      { name: "tokenId", type: "uint256", indexed: false },
+    ],
+    anonymous: false,
+  },
+  {
+    type: "function",
+    name: "launch",
+    stateMutability: "payable",
+    inputs: [
+      {
+        name: "cfg",
+        type: "tuple",
+        components: [
+          { name: "name", type: "string" },
+          { name: "symbol", type: "string" },
+          { name: "metadataUri", type: "string" },
+          { name: "tokenSupply", type: "uint256" },
+          { name: "salt", type: "bytes32" },
+          { name: "sqrtPriceX96", type: "uint160" },
+          { name: "tickLower", type: "int24" },
+          { name: "tickUpper", type: "int24" },
+          { name: "creatorShareBps", type: "uint16" },
+          { name: "developerBuyWei", type: "uint256" },
+          { name: "feeRecipient", type: "address" },
+        ],
+      },
+    ],
+    outputs: [
+      { name: "token", type: "address" },
+      { name: "pool", type: "address" },
+      { name: "tokenId", type: "uint256" },
+    ],
+  },
+  {
+    type: "function",
+    name: "initCodeHash",
+    stateMutability: "view",
+    inputs: [
+      { name: "name_", type: "string" },
+      { name: "symbol_", type: "string" },
+      { name: "creator_", type: "address" },
+    ],
+    outputs: [{ type: "bytes32" }],
+  },
+  {
+    type: "function",
+    name: "launchCount",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "getLaunch",
+    stateMutability: "view",
+    inputs: [{ name: "id", type: "uint256" }],
+    outputs: [
+      {
+        name: "",
+        type: "tuple",
+        components: [
+          { name: "token", type: "address" },
+          { name: "pool", type: "address" },
+          { name: "creator", type: "address" },
+          { name: "metadataUri", type: "string" },
+          { name: "tokenId", type: "uint256" },
+          { name: "createdAt", type: "uint256" },
+        ],
+      },
+    ],
+  },
+  {
+    type: "function",
+    name: "tokenToLaunchId",
+    stateMutability: "view",
+    inputs: [{ name: "token", type: "address" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "hasPosition",
+    stateMutability: "view",
+    inputs: [{ name: "token", type: "address" }],
+    outputs: [{ type: "bool" }],
+  },
+  {
+    type: "function",
+    name: "collectForToken",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "token", type: "address" }],
+    outputs: [
+      { name: "amount0", type: "uint256" },
+      { name: "amount1", type: "uint256" },
+    ],
   },
 ] as const;

@@ -10,11 +10,15 @@ export type FeeDistribution =
 
 export type TokenProfile = "Memecoin" | "Growth" | "Bluechip" | "Custom";
 
+/** "curve" = bonding curve then graduate; "instant" = launch straight into a Uniswap V3 pool. */
+export type LaunchType = "curve" | "instant";
+
 export type TokenSupply = "10K" | "1M" | "10M" | "100M" | "1B" | "10B";
 
 export const SUPPLY_OPTIONS: TokenSupply[] = ["1B", "100M", "10M", "1M", "10K"];
 
 export interface LaunchFormState {
+  launchType: LaunchType;
   name: string;
   symbol: string;
   description: string;
@@ -78,6 +82,7 @@ export const PROFILE_DEFAULTS: Record<
 };
 
 export const DEFAULT_FORM: LaunchFormState = {
+  launchType: "curve",
   name: "",
   symbol: "",
   description: "",

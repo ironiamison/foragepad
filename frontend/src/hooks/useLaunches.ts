@@ -3,8 +3,11 @@
 import { useMemo } from "react";
 import { useReadContract, useReadContracts } from "wagmi";
 import { formatEther } from "viem";
-import { CONTRACTS } from "@/lib/chain";
-import { factoryAbi, curveAbi, erc20Abi } from "@/lib/abi";
+import { CONTRACTS, WETH } from "@/lib/chain";
+import { factoryAbi, curveAbi, erc20Abi, instantLauncherAbi, poolAbi } from "@/lib/abi";
+import { isHiddenToken } from "@/lib/hiddenTokens";
+import { useDexMetrics } from "@/hooks/useDexMetrics";
+import type { DexMetrics } from "@/lib/dexscreener";
 import type { LaunchInfo } from "@/components/TrendingWheel";
 
 export type LaunchWithMcap = LaunchInfo & {
@@ -13,6 +16,12 @@ export type LaunchWithMcap = LaunchInfo & {
   progressPct: number;
   reserveEth: number;
   graduated: boolean;
+  /** True for tokens launched straight into a Uniswap V3 pool (no bonding curve). */
+  isInstant?: boolean;
+  /** The Uniswap V3 pool address for instant-pool launches. */
+  pool?: `0x${string}`;
+  /** Live DexScreener metrics (real volume/liquidity/txns), when the token trades on a DEX. */
+  dex?: DexMetrics;
 };
 
 export function useLaunchCount() {
@@ -26,6 +35,109 @@ export function useLaunchCount() {
 
   const count = data != null ? Number(data) : 0;
   return { count, isLoading, refetch, hasFactory: !!CONTRACTS.factory };
+}
+
+type InstantLaunchTuple = {
+  token: `0x${string}`;
+  pool: `0x${string}`;
+  creator: `0x${string}`;
+  metadataUri: string;
+  tokenId: bigint;
+  createdAt: bigint;
+};
+
+/** Reads the instant-pool launcher registry and prices each pool from its slot0. */
+export function useInstantLaunches(): LaunchWithMcap[] {
+  const launcher = CONTRACTS.instantLauncher;
+
+  const { data: countData } = useReadContract({
+    address: launcher,
+    abi: instantLauncherAbi,
+    functionName: "launchCount",
+    chainId: 4663,
+    query: { enabled: !!launcher, refetchInterval: 20_000 },
+  });
+
+  const count = countData != null ? Number(countData) : 0;
+  const ids = useMemo(() => Array.from({ length: count }, (_, i) => count - 1 - i), [count]);
+
+  const launchReads = useReadContracts({
+    contracts: ids.map((id) => ({
+      address: launcher!,
+      abi: instantLauncherAbi,
+      functionName: "getLaunch" as const,
+      args: [BigInt(id)] as const,
+      chainId: 4663 as const,
+    })),
+    query: { enabled: !!launcher && ids.length > 0 },
+  });
+
+  const base = useMemo(() => {
+    if (!launchReads.data) return [];
+    return launchReads.data
+      .map((r, i) => {
+        const l = r.result as InstantLaunchTuple | undefined;
+        if (!l) return null;
+        return { ...l, launchId: ids[i]! };
+      })
+      .filter((l): l is InstantLaunchTuple & { launchId: number } => !!l && !isHiddenToken(l.token));
+  }, [launchReads.data, ids]);
+
+  const nameReads = useReadContracts({
+    contracts: base.map((l) => ({ address: l.token, abi: erc20Abi, functionName: "name" as const, chainId: 4663 as const })),
+    query: { enabled: base.length > 0 },
+  });
+  const symbolReads = useReadContracts({
+    contracts: base.map((l) => ({ address: l.token, abi: erc20Abi, functionName: "symbol" as const, chainId: 4663 as const })),
+    query: { enabled: base.length > 0 },
+  });
+  const supplyReads = useReadContracts({
+    contracts: base.map((l) => ({ address: l.token, abi: erc20Abi, functionName: "totalSupply" as const, chainId: 4663 as const })),
+    query: { enabled: base.length > 0 },
+  });
+  const slot0Reads = useReadContracts({
+    contracts: base.map((l) => ({ address: l.pool, abi: poolAbi, functionName: "slot0" as const, chainId: 4663 as const })),
+    query: { enabled: base.length > 0, refetchInterval: 20_000 },
+  });
+  const wethReads = useReadContracts({
+    contracts: base.map((l) => ({ address: WETH, abi: erc20Abi, functionName: "balanceOf" as const, args: [l.pool] as const, chainId: 4663 as const })),
+    query: { enabled: base.length > 0, refetchInterval: 20_000 },
+  });
+
+  return useMemo((): LaunchWithMcap[] => {
+    return base.map((l, i) => {
+      const name = (nameReads.data?.[i]?.result as string | undefined) ?? "";
+      const symbol = (symbolReads.data?.[i]?.result as string | undefined) ?? "";
+      const supplyWei = supplyReads.data?.[i]?.result as bigint | undefined;
+      const slot0 = slot0Reads.data?.[i]?.result as readonly [bigint, number, number, number, number, number, boolean] | undefined;
+      const wethWei = wethReads.data?.[i]?.result as bigint | undefined;
+
+      // token == token0, WETH == token1 ⇒ price(WETH per token) = (sqrtPriceX96 / 2^96)^2
+      let mcapEth = 0;
+      if (slot0 && supplyWei != null) {
+        const price = (Number(slot0[0]) / 2 ** 96) ** 2;
+        mcapEth = price * (Number(supplyWei) / 1e18);
+      }
+
+      return {
+        token: l.token,
+        curve: l.pool, // no curve; pool address stands in for downstream keys
+        creator: l.creator,
+        name,
+        symbol,
+        metadataUri: l.metadataUri,
+        profile: 3,
+        createdAt: l.createdAt,
+        launchId: l.launchId,
+        mcapEth,
+        progressPct: 100,
+        reserveEth: wethWei != null ? Number(formatEther(wethWei)) : 0,
+        graduated: true,
+        isInstant: true,
+        pool: l.pool,
+      };
+    });
+  }, [base, nameReads.data, symbolReads.data, supplyReads.data, slot0Reads.data, wethReads.data]);
 }
 
 export function useLaunches() {
@@ -55,7 +167,7 @@ export function useLaunches() {
         if (!launch) return null;
         return { ...launch, name: "", symbol: "", launchId: ids[i]! };
       })
-      .filter((l): l is LaunchInfo & { launchId: number } => !!l);
+      .filter((l): l is LaunchInfo & { launchId: number } => !!l && !isHiddenToken(l.token));
   }, [launchReads.data, ids]);
 
   const nameReads = useReadContracts({
@@ -127,6 +239,30 @@ export function useLaunches() {
     });
   }, [launches, nameReads.data, symbolReads.data, mcapReads.data, progressReads.data, stateReads.data]);
 
+  const instant = useInstantLaunches();
+
+  const combined = useMemo(
+    () => [...enriched, ...instant].sort((a, b) => Number(b.createdAt) - Number(a.createdAt)),
+    [enriched, instant],
+  );
+
+  // Enrich DEX-traded tokens (instant pools + graduated curves) with real
+  // DexScreener metrics. Pre-graduation curve tokens simply won't have an entry.
+  const dexTokens = useMemo(
+    () => combined.filter((l) => l.isInstant || l.graduated).map((l) => l.token),
+    [combined],
+  );
+  const dexMetrics = useDexMetrics(dexTokens);
+
+  const merged = useMemo(
+    () =>
+      combined.map((l) => {
+        const dex = dexMetrics[l.token.toLowerCase()];
+        return dex ? { ...l, dex } : l;
+      }),
+    [combined, dexMetrics],
+  );
+
   const isLoading =
     countLoading ||
     (hasFactory &&
@@ -138,9 +274,9 @@ export function useLaunches() {
         stateReads.isLoading));
 
   return {
-    count,
-    hasFactory,
-    launches: enriched,
+    count: merged.length,
+    hasFactory: hasFactory || !!CONTRACTS.instantLauncher,
+    launches: merged,
     isLoading,
   };
 }

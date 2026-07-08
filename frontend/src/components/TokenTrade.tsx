@@ -98,6 +98,12 @@ export function TokenTrade({ curve, token, symbol, preview }: Props) {
   const needsApproval =
     mode === "sell" && tokenIn > BigInt(0) && (allowance == null || allowance < tokenIn);
 
+  const setSellByPct = (pct: number) => {
+    if (balance == null) return;
+    const amt = pct >= 100 ? balance : (balance * BigInt(pct)) / BigInt(100);
+    setAmount(formatEther(amt));
+  };
+
   useEffect(() => {
     if (!isSuccess) return;
     refetchBalance();
@@ -163,10 +169,35 @@ export function TokenTrade({ curve, token, symbol, preview }: Props) {
         </div>
       )}
 
-      {mode === "sell" && balance != null && !preview && (
-        <button type="button" className="token-trade-max" onClick={() => setAmount(formatEther(balance))}>
-          Max: {Number(formatEther(balance)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-        </button>
+      {mode === "sell" && !preview && (
+        <>
+          <div className="token-trade-quick">
+            {[25, 50, 75].map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="token-trade-quick-btn"
+                disabled={balance == null || balance === BigInt(0)}
+                onClick={() => setSellByPct(p)}
+              >
+                {p}%
+              </button>
+            ))}
+            <button
+              type="button"
+              className="token-trade-quick-btn token-trade-quick-btn-max"
+              disabled={balance == null || balance === BigInt(0)}
+              onClick={() => setSellByPct(100)}
+            >
+              MAX
+            </button>
+          </div>
+          {balance != null && (
+            <p className="token-trade-balance">
+              Balance: {Number(formatEther(balance)).toLocaleString(undefined, { maximumFractionDigits: 2 })} {symbol}
+            </p>
+          )}
+        </>
       )}
 
       <div className="token-trade-quote">

@@ -5,8 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FEATURED_DEMO, demoGradient } from "@/lib/demo";
 import { isPreviewMode } from "@/lib/appMode";
 import { useLaunches } from "@/hooks/useLaunches";
-import { parseMetadataUri, ipfsToHttp } from "@/lib/metadata";
-import { formatEth, timeAgo } from "@/lib/format";
+import { useMetadata } from "@/hooks/useMetadata";
+import { useResolvedImage } from "@/hooks/useTokenImage";
+import { ipfsToHttp } from "@/lib/metadata";
+import { formatUsd, launchMcapUsd, launchLiquidityUsd } from "@/lib/market";
+import { useEthUsd } from "@/hooks/useEthUsd";
+import { timeAgo } from "@/lib/format";
 import { IconFire, IconRobinhoodChain } from "@/components/icons";
 import { EmptyLaunches } from "@/components/PreviewBanner";
 
@@ -23,6 +27,8 @@ export type FeaturedItem = {
   gradient: string;
   age?: string;
   imageUrl?: string;
+  metadataUri?: string;
+  dexImageUrl?: string;
   isSample?: boolean;
 };
 
@@ -44,14 +50,20 @@ function shortestOffset(itemIndex: number, activeIndex: number, length: number) 
 function ForgeCard({ item, active }: { item: FeaturedItem; active: boolean }) {
   const changeCls = item.change >= 0 ? "forge-card-change-up" : "forge-card-change-down";
   const changeLabel = `${item.change >= 0 ? "+" : ""}${item.change}%`;
+  const meta = useMetadata(item.metadataUri ?? "");
+  const imageUrl = useResolvedImage(
+    meta?.image ? ipfsToHttp(meta.image) : null,
+    item.dexImageUrl,
+    item.imageUrl,
+  );
 
   const inner = (
     <>
-      <div className="forge-card-art" style={item.imageUrl ? undefined : { background: item.gradient }}>
-        {item.imageUrl ? (
+      <div className="forge-card-art" style={imageUrl ? undefined : { background: item.gradient }}>
+        {imageUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <div className="forge-card-art-overlay" aria-hidden />
           </>
         ) : (
@@ -121,29 +133,32 @@ function demoItems(): FeaturedItem[] {
 export function FeaturedTokens() {
   const { count, launches } = useLaunches();
   const preview = isPreviewMode(count);
+  const ethUsd = useEthUsd();
   const [active, setActive] = useState(2);
   const pausedRef = useRef(false);
 
   const liveItems = useMemo((): FeaturedItem[] => {
     return launches.slice(0, 8).map((l, i) => {
-      const meta = parseMetadataUri(l.metadataUri);
-      const pct = l.graduated ? 100 : l.progressPct;
+      const dex = l.dex;
+      const pct = l.isInstant ? 100 : l.graduated ? 100 : l.progressPct;
+      const change = dex ? Math.round(dex.priceChange24h) : Math.round(pct - 50 + (i % 3) * 8);
       return {
         id: l.token,
         href: `/token/${l.token}`,
         symbol: l.symbol,
         name: l.name,
-        imageUrl: meta?.image ? ipfsToHttp(meta.image) : undefined,
-        mc: `${formatEth(l.mcapEth)} ETH`,
-        vol: `${formatEth(l.reserveEth)} ETH`,
-        txs: "—",
-        change: Math.round(pct - 50 + (i % 3) * 8),
+        metadataUri: l.metadataUri,
+        dexImageUrl: dex?.imageUrl,
+        mc: formatUsd(launchMcapUsd(l, ethUsd)),
+        vol: dex ? formatUsd(dex.volume24hUsd) : formatUsd(launchLiquidityUsd(l, ethUsd)),
+        txs: dex ? dex.txns24h.toLocaleString() : "—",
+        change,
         progress: pct,
         gradient: demoGradient((i * 47) % 360),
         age: timeAgo(l.createdAt),
       };
     });
-  }, [launches]);
+  }, [launches, ethUsd]);
 
   const items = preview ? demoItems() : liveItems;
   const itemCount = items.length;

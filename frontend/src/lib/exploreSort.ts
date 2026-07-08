@@ -18,26 +18,31 @@ export const EXPLORE_SORT_OPTIONS: { id: ExploreSortMode; label: string }[] = [
   { id: "graduated", label: "Graduated" },
 ];
 
+// Prefer real DexScreener USD figures when the token trades on a DEX; otherwise
+// fall back to on-chain market cap / reserve so curve-phase tokens still sort.
+const mcapKey = (l: LaunchWithMcap) => (l.dex && l.dex.marketCapUsd > 0 ? l.dex.marketCapUsd : l.mcapEth);
+const volKey = (l: LaunchWithMcap) => (l.dex ? l.dex.volume24hUsd : l.reserveEth);
+
 export function sortLaunches(list: LaunchWithMcap[], sort: ExploreSortMode): LaunchWithMcap[] {
   const items = [...list];
 
   if (sort === "graduated") {
     return items
-      .filter((l) => l.graduated || l.progressPct >= 100)
-      .sort((a, b) => b.mcapEth - a.mcapEth);
+      .filter((l) => l.isInstant || l.graduated || l.progressPct >= 100)
+      .sort((a, b) => mcapKey(b) - mcapKey(a));
   }
 
   switch (sort) {
     case "oldest":
       return items.sort((a, b) => Number(a.createdAt - b.createdAt));
     case "mcap":
-      return items.sort((a, b) => b.mcapEth - a.mcapEth);
+      return items.sort((a, b) => mcapKey(b) - mcapKey(a));
     case "volume":
-      return items.sort((a, b) => b.reserveEth - a.reserveEth);
+      return items.sort((a, b) => volKey(b) - volKey(a));
     case "trending":
       return items.sort(
         (a, b) =>
-          b.reserveEth * (1 + b.progressPct / 100) - a.reserveEth * (1 + a.progressPct / 100),
+          volKey(b) * (1 + b.progressPct / 100) - volKey(a) * (1 + a.progressPct / 100),
       );
     case "newest":
     default:

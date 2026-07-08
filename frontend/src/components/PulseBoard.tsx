@@ -2,10 +2,13 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { parseMetadataUri, ipfsToHttp } from "@/lib/metadata";
+import { ipfsToHttp } from "@/lib/metadata";
+import { useMetadata } from "@/hooks/useMetadata";
+import { useResolvedImage } from "@/hooks/useTokenImage";
 import { timeAgo, formatEth, shortAddress } from "@/lib/format";
 import { PULSE_DEMO, type PulseDemoToken } from "@/lib/demo";
 import { isPreviewMode } from "@/lib/appMode";
+import { formatUsd, launchMcapUsd } from "@/lib/market";
 import { useLaunches } from "@/hooks/useLaunches";
 import { PreviewBanner, EmptyLaunches } from "@/components/PreviewBanner";
 import { TokenAvatar } from "@/components/TokenAvatar";
@@ -27,9 +30,33 @@ type PulseToken = {
   age: string;
   eta?: string;
   imageUrl?: string | null;
+  metadataUri?: string;
+  dexImageUrl?: string;
   hue: number;
   isSample?: boolean;
 };
+
+function PulseTokenAvatar({
+  token,
+  size,
+  progress,
+  ring,
+}: {
+  token: PulseToken;
+  size: number;
+  progress: number;
+  ring?: boolean;
+}) {
+  const meta = useMetadata(token.metadataUri ?? "");
+  const imageUrl = useResolvedImage(
+    meta?.image ? ipfsToHttp(meta.image) : null,
+    token.dexImageUrl,
+    token.imageUrl,
+  );
+  return (
+    <TokenAvatar symbol={token.symbol} size={size} progress={progress} imageUrl={imageUrl} hue={token.hue} ring={ring} />
+  );
+}
 
 import { IconAlmostGrad, IconGraduated, IconNewCreated } from "@/components/icons";
 
@@ -82,7 +109,7 @@ function estimateEta(progress: number): string {
 function NewRow({ token }: { token: PulseToken }) {
   const body = (
     <>
-      <TokenAvatar symbol={token.symbol} size={44} progress={token.progress} imageUrl={token.imageUrl} hue={token.hue} />
+      <PulseTokenAvatar token={token} size={44} progress={token.progress} />
       <div className="pulse-row-main">
         <div className="pulse-row-title">
           <span className="pulse-row-ticker">${token.symbol}</span>
@@ -113,7 +140,7 @@ function NewRow({ token }: { token: PulseToken }) {
 function AlmostRow({ token }: { token: PulseToken }) {
   const body = (
     <>
-      <TokenAvatar symbol={token.symbol} size={44} progress={token.progress} imageUrl={token.imageUrl} hue={token.hue} ring />
+      <PulseTokenAvatar token={token} size={44} progress={token.progress} ring />
       <div className="pulse-row-main pulse-row-main--wide">
         <div className="pulse-row-title">
           <span className="pulse-row-ticker">${token.symbol}</span>
@@ -149,7 +176,7 @@ function AlmostRow({ token }: { token: PulseToken }) {
 function GraduatedRow({ token }: { token: PulseToken }) {
   const body = (
     <>
-      <TokenAvatar symbol={token.symbol} size={44} progress={100} imageUrl={token.imageUrl} hue={token.hue} />
+      <PulseTokenAvatar token={token} size={44} progress={100} />
       <div className="pulse-row-main">
         <div className="pulse-row-title">
           <span className="pulse-row-ticker">${token.symbol}</span>
@@ -227,12 +254,6 @@ function bucketLive(progress: number, graduated: boolean): ColumnId {
   return "new";
 }
 
-function ethToUsdEstimate(eth: number): string {
-  const usdK = eth * 48;
-  if (usdK >= 1000) return `$${(usdK / 1000).toFixed(2)}M`;
-  return `$${usdK.toFixed(1)}K`;
-}
-
 export function PulseBoard() {
   const { count, launches } = useLaunches();
   const preview = isPreviewMode(count);
@@ -252,9 +273,10 @@ export function PulseBoard() {
     }
 
     for (const launch of launches) {
-      const meta = parseMetadataUri(launch.metadataUri);
       const progress = launch.graduated ? 100 : launch.progressPct;
-      const bucket = bucketLive(progress, launch.graduated);
+      // Instant-pool tokens are born on a DEX — they don't "graduate", so they
+      // belong in "Newly created" rather than the graduation bucket.
+      const bucket = launch.isInstant ? "new" : bucketLive(progress, launch.graduated);
 
       const token: PulseToken = {
         id: launch.token,
@@ -262,12 +284,13 @@ export function PulseBoard() {
         symbol: launch.symbol,
         name: launch.name,
         creator: launch.creator,
-        mcapUsd: ethToUsdEstimate(launch.mcapEth),
+        mcapUsd: formatUsd(launchMcapUsd(launch)),
         mcapEth: formatEth(launch.mcapEth),
         progress,
         age: timeAgo(launch.createdAt),
         eta: bucket === "almost" ? estimateEta(progress) : undefined,
-        imageUrl: meta?.image ? ipfsToHttp(meta.image) : null,
+        metadataUri: launch.metadataUri,
+        dexImageUrl: launch.dex?.imageUrl,
         hue: (launch.launchId * 47) % 360,
       };
 

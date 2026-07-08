@@ -10,6 +10,7 @@ import { TokenPageHeader } from "@/components/TokenPageHeader";
 import { TokenStatsGrid } from "@/components/TokenStatsGrid";
 import { TokenTrade } from "@/components/TokenTrade";
 import { PriceChart } from "@/components/PriceChart";
+import { DexScreenerChart } from "@/components/DexScreenerChart";
 import { StakingPanel } from "@/components/StakingPanel";
 import { CreatorFeesPanel } from "@/components/CreatorFeesPanel";
 import { SplitClaimPanel } from "@/components/SplitClaimPanel";
@@ -17,12 +18,13 @@ import { CollectLpFeesPanel } from "@/components/CollectLpFeesPanel";
 import { TokenExternalLinks } from "@/components/TokenExternalLinks";
 import { MigratePanel } from "@/components/MigratePanel";
 import { CONTRACTS } from "@/lib/chain";
-import { factoryAbi, curveAbi, erc20Abi } from "@/lib/abi";
+import { factoryAbi, curveAbi, erc20Abi, instantLauncherAbi } from "@/lib/abi";
 import { ipfsToHttp } from "@/lib/metadata";
 import { useMetadata } from "@/hooks/useMetadata";
 import { findDemoToken, isDemoTokenSlug } from "@/lib/demoToken";
 import { isPreviewMode } from "@/lib/appMode";
 import { useLaunchCount } from "@/hooks/useLaunches";
+import { useDexMetrics } from "@/hooks/useDexMetrics";
 
 function DemoTokenPage({ slug }: { slug: string }) {
   const demo = findDemoToken(slug)!;
@@ -82,7 +84,7 @@ function DemoTokenPage({ slug }: { slug: string }) {
   );
 }
 
-function LiveTokenPage({ token }: { token: `0x${string}` }) {
+function CurveTokenView({ token }: { token: `0x${string}` }) {
   const { data: launchId } = useReadContract({
     address: CONTRACTS.factory,
     abi: factoryAbi,
@@ -121,6 +123,8 @@ function LiveTokenPage({ token }: { token: `0x${string}` }) {
   const meta = useMetadata(launch?.metadataUri ?? "");
   const name = (tokenName as string | undefined) ?? "";
   const symbol = (tokenSymbol as string | undefined) ?? "";
+  const dexMap = useDexMetrics([token]);
+  const dex = dexMap[token.toLowerCase()];
 
   const { data: stakingPool } = useReadContract({
     address: curve,
@@ -161,6 +165,7 @@ function LiveTokenPage({ token }: { token: `0x${string}` }) {
         creator={launch.creator}
         createdAt={launch.createdAt}
         imageUrl={imageSrc}
+        dexImageUrl={dex?.imageUrl}
         bannerUrl={bannerSrc}
         description={meta?.description}
         profile={launch.profile}
@@ -177,11 +182,12 @@ function LiveTokenPage({ token }: { token: `0x${string}` }) {
         feeRecipient={meta?.feeRecipient}
       />
 
-      <TokenStatsGrid curve={curve} token={launch.token} symbol={symbol} />
+      <TokenStatsGrid curve={curve} token={launch.token} symbol={symbol} dex={dex} />
 
       <div className="token-page-grid">
         <div className="token-page-main">
           {curve && !graduated && <PriceChart curve={curve} symbol={symbol} />}
+          {graduated && <DexScreenerChart pair={dex?.pairAddress} symbol={symbol} />}
           {graduated && (
             <div className="token-page-info-card">
               <h3>Graduated to Uniswap V3</h3>
@@ -209,6 +215,134 @@ function LiveTokenPage({ token }: { token: `0x${string}` }) {
       </div>
     </>
   );
+}
+
+function InstantTokenView({ token }: { token: `0x${string}` }) {
+  const { data: launchId } = useReadContract({
+    address: CONTRACTS.instantLauncher,
+    abi: instantLauncherAbi,
+    functionName: "tokenToLaunchId",
+    args: [token],
+    chainId: 4663,
+    query: { enabled: !!CONTRACTS.instantLauncher && !!token },
+  });
+
+  const { data: launch } = useReadContract({
+    address: CONTRACTS.instantLauncher,
+    abi: instantLauncherAbi,
+    functionName: "getLaunch",
+    args: launchId != null ? [launchId] : undefined,
+    chainId: 4663,
+    query: { enabled: launchId != null },
+  });
+
+  const { data: tokenName } = useReadContract({
+    address: token,
+    abi: erc20Abi,
+    functionName: "name",
+    chainId: 4663,
+    query: { enabled: !!token },
+  });
+
+  const { data: tokenSymbol } = useReadContract({
+    address: token,
+    abi: erc20Abi,
+    functionName: "symbol",
+    chainId: 4663,
+    query: { enabled: !!token },
+  });
+
+  const meta = useMetadata(launch?.metadataUri ?? "");
+  const name = (tokenName as string | undefined) ?? "";
+  const symbol = (tokenSymbol as string | undefined) ?? "";
+  const dexMap = useDexMetrics([token]);
+  const dex = dexMap[token.toLowerCase()];
+
+  if (!launch) {
+    return (
+      <main className="container-main py-24 text-center">
+        <p className="text-muted">Token not found on Foragepad.</p>
+        <Link href="/" className="btn btn-outline btn-sm mt-4 inline-flex">
+          Back to explore
+        </Link>
+      </main>
+    );
+  }
+
+  const imageSrc = meta?.image ? ipfsToHttp(meta.image) : null;
+  const bannerSrc = meta?.banner ? ipfsToHttp(meta.banner) : null;
+
+  return (
+    <>
+      <TokenPageHeader
+        token={token}
+        symbol={symbol}
+        name={name}
+        creator={launch.creator}
+        createdAt={launch.createdAt}
+        imageUrl={imageSrc}
+        dexImageUrl={dex?.imageUrl}
+        bannerUrl={bannerSrc}
+        description={meta?.description}
+        profile={3}
+        feeDistribution={4}
+        socials={{
+          twitter: meta?.twitter,
+          telegram: meta?.telegram,
+          discord: meta?.discord,
+          github: meta?.github,
+          gitbook: meta?.gitbook,
+          website: meta?.website,
+        }}
+        feeRecipient={meta?.feeRecipient}
+      />
+
+      <TokenStatsGrid token={token} pool={launch.pool as `0x${string}`} symbol={symbol} instant dex={dex} />
+
+      <div className="token-page-grid">
+        <div className="token-page-main">
+          <DexScreenerChart pair={dex?.pairAddress ?? (launch.pool as string)} symbol={symbol} />
+          <div className="token-page-info-card">
+            <h3>Live on Uniswap V3</h3>
+            <p>
+              This token launched straight into a Uniswap V3 pool — no bonding curve. It&apos;s
+              tradeable right now on GMGN, wallets, and Dexscreener. Liquidity is locked forever
+              (unruggable) and its swap fees are collectible, split between the creator and the
+              protocol. Buy/sell on any Uniswap V3 aggregator below.
+            </p>
+          </div>
+          <CollectLpFeesPanel token={token} instant />
+        </div>
+
+        <div className="token-page-side">
+          <TokenExternalLinks token={token} pool={launch.pool as `0x${string}`} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LiveTokenPage({ token }: { token: `0x${string}` }) {
+  const { data: isInstant, isLoading: instantLoading } = useReadContract({
+    address: CONTRACTS.instantLauncher,
+    abi: instantLauncherAbi,
+    functionName: "hasPosition",
+    args: [token],
+    chainId: 4663,
+    query: { enabled: !!CONTRACTS.instantLauncher && !!token },
+  });
+
+  // Wait for the instant-registry check before committing to a view, so a
+  // pool token doesn't briefly flash the curve "not found" state.
+  if (CONTRACTS.instantLauncher && instantLoading) {
+    return (
+      <main className="container-main py-24 text-center">
+        <p className="text-muted">Loading token…</p>
+      </main>
+    );
+  }
+
+  return isInstant ? <InstantTokenView token={token} /> : <CurveTokenView token={token} />;
 }
 
 export default function TokenPage() {

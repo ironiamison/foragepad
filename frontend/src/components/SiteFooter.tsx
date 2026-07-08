@@ -50,6 +50,15 @@ export function SiteFooter() {
             <Link href="/bridge">Bridge ETH</Link>
           </nav>
         </div>
+
+        <div>
+          <p className="label mb-3">Community</p>
+          <nav className="footer-links">
+            <a href="https://x.com/Foragepad" target="_blank" rel="noreferrer">
+              X / Twitter
+            </a>
+          </nav>
+        </div>
       </div>
 
       <div className="container-main footer-bottom">

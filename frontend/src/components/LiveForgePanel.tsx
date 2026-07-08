@@ -80,7 +80,15 @@ export function LiveForgePanel() {
         detail: `$${l.symbol}`,
         ago: timeAgo(l.createdAt),
       });
-      if (l.graduated) {
+      if (l.isInstant) {
+        events.push({
+          id: `live-${l.token}`,
+          kind: "graduate",
+          title: "Live on Uniswap V3",
+          detail: `$${l.symbol}`,
+          ago: timeAgo(l.createdAt),
+        });
+      } else if (l.graduated) {
         events.push({
           id: `grad-${l.token}`,
           kind: "graduate",
@@ -93,7 +101,7 @@ export function LiveForgePanel() {
         events.push({
           id: `buy-${l.token}`,
           kind: "buy",
-          title: "Curve Activity",
+          title: l.isInstant ? "Trading live" : "Curve Activity",
           detail: `$${l.symbol} · ${formatEth(l.reserveEth)} ETH`,
           ago: timeAgo(l.createdAt),
         });

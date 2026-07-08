@@ -57,21 +57,22 @@ export function PlatformStats() {
           icon: <StatIcon src="/assets/stat-holders.png" alt="" />,
         },
       ]
-    : [
+      : [
         {
           label: "Tokens launched",
           value: String(count),
+          sub: live.dexLive > 0 ? `${live.dexLive} live on DEX` : undefined,
           icon: <StatIcon src="/assets/stat-launches.png" alt="" />,
         },
         {
           label: "24h volume",
-          value: live.volumeEth > 0 ? formatUsd(live.volumeUsd) : "—",
-          sub: live.volumeEth > 0 ? "Curve reserves est." : "Indexer pending",
+          value: live.volume24hUsd > 0 ? formatUsd(live.volume24hUsd) : "—",
+          sub: live.volume24hUsd > 0 ? `${live.txns24h.toLocaleString()} txns · 24h` : "No DEX trades yet",
           icon: <StatIcon src="/assets/stat-volume.png" alt="" />,
         },
         {
           label: "Highest MCap",
-          value: live.highestMcapEth > 0 ? formatUsd(live.highestMcapUsd) : "—",
+          value: live.highestMcapUsd > 0 ? formatUsd(live.highestMcapUsd) : "—",
           sub: "All time",
           icon: <StatIcon src="/assets/stat-mcap.png" alt="" />,
         },

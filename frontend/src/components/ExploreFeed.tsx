@@ -9,9 +9,11 @@ import { DEMO_LAUNCHES, type DemoLaunch } from "@/lib/demo";
 import { TokenAvatar } from "@/components/TokenAvatar";
 import { useLaunches, type LaunchWithMcap } from "@/hooks/useLaunches";
 import { useMetadata } from "@/hooks/useMetadata";
+import { useResolvedImage } from "@/hooks/useTokenImage";
 import { ipfsToHttp } from "@/lib/metadata";
 import { shortAddress, timeAgo } from "@/lib/format";
-import { formatUsd } from "@/lib/market";
+import { ethToUsd, formatUsd, launchMcapUsd, launchLiquidityUsd } from "@/lib/market";
+import { useEthUsd } from "@/hooks/useEthUsd";
 import { sortDemoLaunches, sortLaunches } from "@/lib/exploreSort";
 
 const PROFILES = ["Memecoin", "Growth", "Bluechip", "Custom"];
@@ -43,11 +45,21 @@ function LiveExploreCard({
   flash?: boolean;
 }) {
   const meta = useMetadata(launch.metadataUri);
-  const imageSrc = meta?.image ? ipfsToHttp(meta.image) : null;
-  const graduated = launch.graduated || launch.progressPct >= 100;
-  const mcapUsd = formatUsd(launch.mcapEth * 48);
-  const athUsd = formatUsd(launch.mcapEth * 48);
-  const volUsd = launch.reserveEth > 0 ? formatUsd(launch.reserveEth * 48) : "$0";
+  const ethUsd = useEthUsd();
+  const imageSrc = useResolvedImage(meta?.image ? ipfsToHttp(meta.image) : null, launch.dex?.imageUrl);
+  const isInstant = !!launch.isInstant;
+  const graduated = !isInstant && (launch.graduated || launch.progressPct >= 100);
+  const dex = launch.dex;
+  const mcapUsd = formatUsd(launchMcapUsd(launch, ethUsd));
+  const volUsd = dex
+    ? formatUsd(dex.volume24hUsd)
+    : launch.reserveEth > 0
+      ? formatUsd(ethToUsd(launch.reserveEth, ethUsd))
+      : "$0";
+  const liqUsd = formatUsd(launchLiquidityUsd(launch, ethUsd));
+  const change = dex?.priceChange24h;
+  const changeLabel =
+    change != null ? `${change >= 0 ? "+" : ""}${change.toFixed(change >= 100 || change <= -100 ? 0 : 1)}%` : liqUsd;
 
   return (
     <Link
@@ -65,6 +77,7 @@ function LiveExploreCard({
           <div className="explore-card-title-row">
             <h3 className="explore-card-name">{launch.name}</h3>
             {graduated && <span className="explore-card-graduated">Graduated</span>}
+            {isInstant && <span className="explore-card-graduated">Live</span>}
           </div>
           <p className="explore-card-ticker">${launch.symbol}</p>
           {meta?.description && (
@@ -72,16 +85,25 @@ function LiveExploreCard({
           )}
           <SocialDots meta={meta} />
         </div>
-        {graduated && <span className="explore-card-dex">Uniswap</span>}
+        {(graduated || isInstant) && <span className="explore-card-dex">Uniswap</span>}
       </div>
 
-      <div className="explore-card-progress">
-        <span>Graduation progress</span>
-        <span className="mono">{launch.progressPct.toFixed(1)}%</span>
-      </div>
-      <div className="explore-card-progress-track">
-        <div className="explore-card-progress-fill" style={{ width: `${Math.min(launch.progressPct, 100)}%` }} />
-      </div>
+      {isInstant ? (
+        <div className="explore-card-progress">
+          <span>Trading live on Uniswap V3</span>
+          <span className="mono">DEX</span>
+        </div>
+      ) : (
+        <>
+          <div className="explore-card-progress">
+            <span>Graduation progress</span>
+            <span className="mono">{launch.progressPct.toFixed(1)}%</span>
+          </div>
+          <div className="explore-card-progress-track">
+            <div className="explore-card-progress-fill" style={{ width: `${Math.min(launch.progressPct, 100)}%` }} />
+          </div>
+        </>
+      )}
 
       <div className="explore-card-stats">
         <div>
@@ -89,12 +111,17 @@ function LiveExploreCard({
           <span className="explore-card-stat-value">{mcapUsd}</span>
         </div>
         <div>
-          <span className="explore-card-stat-label">ATH</span>
-          <span className="explore-card-stat-value">{athUsd}</span>
-        </div>
-        <div>
           <span className="explore-card-stat-label">24h volume</span>
           <span className="explore-card-stat-value">{volUsd}</span>
+        </div>
+        <div>
+          <span className="explore-card-stat-label">{change != null ? "24h" : "Liquidity"}</span>
+          <span
+            className="explore-card-stat-value"
+            style={change != null ? { color: change >= 0 ? "#34d399" : "#f87171" } : undefined}
+          >
+            {changeLabel}
+          </span>
         </div>
       </div>
 

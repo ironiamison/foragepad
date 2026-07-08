@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: "@Foragepad",
+    creator: "@Foragepad",
     title: "The Furnace",
     description: "Launch on Robinhood Chain. Free bonding curves. Protocol fee to treasury + $FURNACE burn.",
     images: ["/assets/furnace-logo-lg.png"],

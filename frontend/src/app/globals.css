@@ -760,6 +760,14 @@ textarea.input {
   border-color: var(--accent);
 }
 
+.glass-card {
+  background: linear-gradient(180deg, rgba(20, 14, 11, 0.9), rgba(13, 9, 8, 0.9));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -5164,6 +5172,66 @@ textarea.input {
   font-size: 12px;
   line-height: 1.55;
   color: var(--text-muted);
+}
+
+.launch-type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .launch-type-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+
+.launch-type-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.launch-type-option:hover {
+  border-color: rgba(249, 115, 22, 0.4);
+}
+
+.launch-type-option-active {
+  border-color: rgba(249, 115, 22, 0.7);
+  background: rgba(249, 115, 22, 0.1);
+}
+
+.launch-type-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary, #fff);
+}
+
+.launch-type-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.launch-type-badge {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent, #f97316);
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  border-radius: 999px;
+  padding: 3px 8px;
 }
 
 .launch-optional {

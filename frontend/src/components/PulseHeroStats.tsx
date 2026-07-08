@@ -2,6 +2,7 @@
 
 import { isPreviewMode } from "@/lib/appMode";
 import { useLaunches } from "@/hooks/useLaunches";
+import { platformAggregates, formatUsd } from "@/lib/market";
 
 function MiniSparkline({ variant = "line" }: { variant?: "line" | "bars" }) {
   if (variant === "bars") {
@@ -48,19 +49,25 @@ export function PulseHeroStats() {
   const { count, launches } = useLaunches();
   const preview = isPreviewMode(count);
 
-  const graduated = launches.filter((l) => l.graduated).length;
+  const agg = platformAggregates(launches);
 
   const stats: StatCard[] = preview
     ? [
         { label: "Live tokens", value: "—", delta: "After deploy", chart: "line" },
-        { label: "Graduations (24h)", value: "—", delta: "Indexer pending", chart: "bars" },
+        { label: "Trading on DEX", value: "—", delta: "Indexer pending", chart: "bars" },
         { label: "Volume (24h)", value: "—", delta: "On-chain only", chart: "line" },
         { label: "Network", value: "Robinhood", delta: "Chain 4663", chart: "line" },
       ]
     : [
         { label: "Live tokens", value: String(count), delta: "on-chain", deltaUp: true, chart: "line" },
-        { label: "Graduated", value: String(graduated), delta: "all time", deltaUp: true, chart: "bars" },
-        { label: "Volume (24h)", value: "—", delta: "indexer needed", deltaUp: undefined, chart: "line" },
+        { label: "Trading on DEX", value: String(agg.dexLive), delta: `${agg.graduated} graduated`, deltaUp: true, chart: "bars" },
+        {
+          label: "Volume (24h)",
+          value: agg.volume24hUsd > 0 ? formatUsd(agg.volume24hUsd) : "—",
+          delta: agg.volume24hUsd > 0 ? `${agg.txns24h.toLocaleString()} txns` : "no DEX trades",
+          deltaUp: agg.volume24hUsd > 0 ? true : undefined,
+          chart: "line",
+        },
         { label: "Network", value: "Robinhood", delta: "Chain 4663", deltaUp: true, chart: "line" },
       ];
 

@@ -26,6 +26,7 @@ export const CONTRACTS = {
   furnace: cleanAddress(process.env.NEXT_PUBLIC_FURNACE_ADDRESS),
   vault: cleanAddress(process.env.NEXT_PUBLIC_VAULT_ADDRESS),
   lpLocker: cleanAddress(process.env.NEXT_PUBLIC_LP_LOCKER_ADDRESS),
+  instantLauncher: cleanAddress(process.env.NEXT_PUBLIC_INSTANT_LAUNCHER_ADDRESS),
 };
 
 export const WETH = "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73" as const;

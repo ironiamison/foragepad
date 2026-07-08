@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 import { TokenAvatar } from "@/components/TokenAvatar";
+import { useResolvedImage } from "@/hooks/useTokenImage";
 import { shortAddress, timeAgo } from "@/lib/format";
 import { explorerAddress, explorerToken } from "@/lib/explorer";
 
@@ -25,6 +26,7 @@ type Props = {
   creator: string;
   createdAt?: bigint;
   imageUrl?: string | null;
+  dexImageUrl?: string | null;
   bannerUrl?: string | null;
   description?: string;
   profile?: number;
@@ -42,6 +44,7 @@ export function TokenPageHeader({
   creator,
   createdAt,
   imageUrl,
+  dexImageUrl,
   bannerUrl,
   description,
   profile,
@@ -52,6 +55,7 @@ export function TokenPageHeader({
   preview,
 }: Props) {
   const isEthAddress = token.startsWith("0x");
+  const resolvedImage = useResolvedImage(imageUrl, dexImageUrl);
 
   return (
     <>
@@ -72,9 +76,9 @@ export function TokenPageHeader({
         </Link>
 
         <div className="token-page-identity">
-          {imageUrl ? (
+          {resolvedImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt="" className="token-page-avatar-img" />
+            <img src={resolvedImage} alt="" className="token-page-avatar-img" />
           ) : (
             <TokenAvatar symbol={symbol} size={88} className="token-page-avatar" />
           )}

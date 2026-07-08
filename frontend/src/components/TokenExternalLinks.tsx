@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { tokenExternalLinks } from "@/lib/externalLinks";
 
-export function TokenExternalLinks({ token }: { token: `0x${string}` }) {
+export function TokenExternalLinks({ token, pool }: { token: `0x${string}`; pool?: `0x${string}` }) {
   const [copied, setCopied] = useState(false);
-  const links = tokenExternalLinks(token);
+  const links = tokenExternalLinks(token, pool);
 
   const copy = async () => {
     try {

@@ -41,10 +41,10 @@ export function PulseLiveActivity() {
 
   const liveEvents: PulseActivityEvent[] = launches.slice(0, 5).map((l, i) => ({
     id: l.token,
-    kind: l.graduated ? "graduated" : i % 2 === 0 ? "buy" : "progress",
-    label: l.graduated ? "Graduated" : i % 2 === 0 ? "Buy" : "Progress",
+    kind: l.isInstant ? "new" : l.graduated ? "graduated" : i % 2 === 0 ? "buy" : "progress",
+    label: l.isInstant ? "Live" : l.graduated ? "Graduated" : i % 2 === 0 ? "Buy" : "Progress",
     symbol: `$${l.symbol}`,
-    value: l.graduated ? "" : `${l.progressPct.toFixed(0)}%`,
+    value: l.isInstant || l.graduated ? "" : `${l.progressPct.toFixed(0)}%`,
     ago: timeAgo(l.createdAt),
   }));
 

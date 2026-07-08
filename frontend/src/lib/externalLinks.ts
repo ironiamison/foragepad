@@ -1,7 +1,9 @@
 /**
  * External "trade & track" destinations for a token.
  * Centralized so links are trivial to add/adjust. Availability on any given
- * aggregator/bot depends on it indexing Robinhood Chain.
+ * aggregator/bot depends on it indexing Robinhood Chain (slug: `robinhood`).
+ * When the Uniswap V3 pool address is known, pair-based sites (DexScreener,
+ * DEXTools, GMGN) link straight to the pool instead of a generic search.
  */
 export type ExternalTokenLink = {
   id: string;
@@ -9,12 +11,28 @@ export type ExternalTokenLink = {
   href: string;
 };
 
-export function tokenExternalLinks(address: string): ExternalTokenLink[] {
-  const a = address;
+export function tokenExternalLinks(address: string, pool?: string): ExternalTokenLink[] {
+  const hasPool = !!pool && /^0x[0-9a-fA-F]{40}$/.test(pool);
   return [
-    { id: "explorer", label: "Explorer", href: `https://robinhoodchain.blockscout.com/token/${a}` },
-    { id: "dexscreener", label: "DexScreener", href: `https://dexscreener.com/search?q=${a}` },
-    { id: "gmgn", label: "GMGN", href: `https://gmgn.ai/?q=${a}` },
-    { id: "dextools", label: "DEXTools", href: `https://www.dextools.io/app/en/search?q=${a}` },
+    { id: "explorer", label: "Explorer", href: `https://robinhoodchain.blockscout.com/token/${address}` },
+    {
+      id: "dexscreener",
+      label: "DexScreener",
+      href: hasPool
+        ? `https://dexscreener.com/robinhood/${pool}`
+        : `https://dexscreener.com/robinhood/${address}`,
+    },
+    {
+      id: "gmgn",
+      label: "GMGN",
+      href: `https://gmgn.ai/robinhood/token/${address}`,
+    },
+    {
+      id: "dextools",
+      label: "DEXTools",
+      href: hasPool
+        ? `https://www.dextools.io/app/en/robinhood/pair-explorer/${pool}`
+        : `https://www.dextools.io/app/en/search?q=${address}`,
+    },
   ];
 }

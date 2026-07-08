@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAccount, useWriteContract, useWaitForTransactionReceipt, usePublicClient } from "wagmi";
 import { decodeEventLog, parseEther } from "viem";
-import { CONTRACTS } from "@/lib/chain";
-import { factoryAbi } from "@/lib/abi";
+import { CONTRACTS, WETH } from "@/lib/chain";
+import { factoryAbi, instantLauncherAbi } from "@/lib/abi";
+import { computeInstantLaunchParams, mineToken0Salt } from "@/lib/v3math";
 import {
   DEFAULT_FORM,
   LaunchFormState,
@@ -30,10 +31,38 @@ import { PageShell } from "@/components/PageShell";
 import { WalletButton } from "@/components/WalletButton";
 import { buildMetadataJson } from "@/lib/metadata";
 import { explorerTx } from "@/lib/explorer";
-import { ETH_USD_ESTIMATE, ethToUsd, formatUsd } from "@/lib/market";
+import { ethToUsd, formatUsd } from "@/lib/market";
+import { useEthUsd } from "@/hooks/useEthUsd";
 
 const STEPS = ["Identity", "Economics", "Review", "Forge"] as const;
 const CONTINUE_LABEL = ["Continue to Economics", "Continue to Review", "Continue to Launch"] as const;
+
+/**
+ * Submits the freshly launched token for source verification on Blockscout.
+ * Retries a few times because the contract needs a moment to become readable/
+ * indexed after deployment. Fully fire-and-forget — never blocks the UI.
+ */
+function autoVerifyToken(token: string, attempt = 0): void {
+  const MAX_ATTEMPTS = 6;
+  const DELAY_MS = 8000;
+  fetch("/api/verify", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token }),
+  })
+    .then((r) => r.json().catch(() => ({})))
+    .then((res) => {
+      if (res?.ok) return; // verified or accepted into the queue
+      if (attempt < MAX_ATTEMPTS) {
+        setTimeout(() => autoVerifyToken(token, attempt + 1), DELAY_MS);
+      }
+    })
+    .catch(() => {
+      if (attempt < MAX_ATTEMPTS) {
+        setTimeout(() => autoVerifyToken(token, attempt + 1), DELAY_MS);
+      }
+    });
+}
 
 const FEE_MODES: { id: FeeDistribution; label: string; desc: string }[] = [
   { id: "Creator", label: "Creator", desc: "Trading fees accrue to your fee wallet." },
@@ -169,19 +198,80 @@ export default function LaunchWizard() {
     return { recipients, bps };
   };
 
+  const launchInstant = async (metadataUri: string) => {
+    if (!CONTRACTS.instantLauncher) {
+      throw new Error("Set NEXT_PUBLIC_INSTANT_LAUNCHER_ADDRESS after deploying the launcher.");
+    }
+    if (!publicClient || !address) throw new Error("Connect your wallet to launch.");
+
+    const supplyTokens = supplyAmount(form.tokenSupply);
+    const startMcapEth = form.startingMcap / ethUsd;
+    const topMcapEth = form.graduationMcap / ethUsd;
+    if (!(topMcapEth > startMcapEth) || startMcapEth <= 0) {
+      throw new Error("Top market cap must be above the starting market cap.");
+    }
+
+    const { tickLower, tickUpper, sqrtPriceX96 } = computeInstantLaunchParams({
+      startMcapEth,
+      topMcapEth,
+      supplyTokens,
+    });
+
+    const initCodeHash = (await publicClient.readContract({
+      address: CONTRACTS.instantLauncher,
+      abi: instantLauncherAbi,
+      functionName: "initCodeHash",
+      args: [form.name, form.symbol, address],
+    })) as `0x${string}`;
+
+    const { salt } = mineToken0Salt(CONTRACTS.instantLauncher, initCodeHash, WETH);
+
+    const feeRecipient = isEthAddress(form.feeAddress)
+      ? (form.feeAddress as `0x${string}`)
+      : (ZERO_ADDRESS as `0x${string}`);
+    const devBuyWei = form.developerBuyEth > 0 ? parseEther(String(form.developerBuyEth)) : BigInt(0);
+
+    writeContract({
+      address: CONTRACTS.instantLauncher,
+      abi: instantLauncherAbi,
+      functionName: "launch",
+      args: [
+        {
+          name: form.name,
+          symbol: form.symbol,
+          metadataUri,
+          tokenSupply: supplyToWei(form.tokenSupply),
+          salt,
+          sqrtPriceX96,
+          tickLower,
+          tickUpper,
+          creatorShareBps: form.postGradFeeBps,
+          developerBuyWei: devBuyWei,
+          feeRecipient,
+        },
+      ],
+      value: devBuyWei,
+      chainId: 4663,
+    });
+  };
+
   const handleLaunch = async () => {
-    if (!CONTRACTS.factory) {
-      setLaunchError("Set NEXT_PUBLIC_FACTORY_ADDRESS after deploying contracts.");
-      return;
-    }
-    if (form.bondingCurveFeeBps !== 150) {
-      setLaunchError("Bonding curve fee is fixed at 1.50%.");
-      return;
-    }
     setLaunchError(null);
     setLaunching(true);
     try {
       const metadataUri = await resolveMetadataUri();
+
+      if (form.launchType === "instant") {
+        await launchInstant(metadataUri);
+        return;
+      }
+
+      if (!CONTRACTS.factory) {
+        throw new Error("Set NEXT_PUBLIC_FACTORY_ADDRESS after deploying contracts.");
+      }
+      if (form.bondingCurveFeeBps !== 150) {
+        throw new Error("Bonding curve fee is fixed at 1.50%.");
+      }
       const { recipients, bps } = await resolveFeeRecipients();
       const feeRecipient =
         form.feeDistribution === "Creator" && isEthAddress(form.feeAddress)
@@ -224,12 +314,15 @@ export default function LaunchWizard() {
       for (const log of receipt.logs) {
         try {
           const decoded = decodeEventLog({
-            abi: factoryAbi,
+            abi: form.launchType === "instant" ? instantLauncherAbi : factoryAbi,
             data: log.data,
             topics: log.topics,
           });
-          if (decoded.eventName === "Launched") {
-            const token = decoded.args.token as `0x${string}`;
+          if (decoded.eventName === "Launched" || decoded.eventName === "InstantLaunched") {
+            const token = (decoded.args as { token: `0x${string}` }).token;
+            // Fire-and-forget: auto-verify the token's source on Blockscout so it
+            // never gets flagged "unsafe / not open source" on GMGN, basedbot, etc.
+            autoVerifyToken(token);
             router.push(`/token/${token}`);
           }
         } catch {
@@ -245,11 +338,12 @@ export default function LaunchWizard() {
   const creatorPoolFee = ((form.bondingCurveFeeBps - form.platformFeeBps) / 100).toFixed(2);
 
   // Developer buy: show $ value and rough % of supply so it's easy to buy more/less.
-  const devUsd = ethToUsd(form.developerBuyEth || 0);
+  const ethUsd = useEthUsd();
+  const devUsd = ethToUsd(form.developerBuyEth || 0, ethUsd);
   const devPctOfSupply = form.startingMcap > 0 ? Math.min(100, (devUsd / form.startingMcap) * 100) : 0;
   const setDevBuyByPct = (pct: number) => {
     const usd = (pct / 100) * form.startingMcap;
-    const eth = usd / ETH_USD_ESTIMATE;
+    const eth = usd / ethUsd;
     patch({ developerBuyEth: Math.round(eth * 10000) / 10000 });
   };
 
@@ -330,6 +424,37 @@ export default function LaunchWizard() {
             <div className="launch-form-body">
               {step === 0 && (
                 <>
+                  <SectionCard
+                    title="Launch type"
+                    hint="Choose how your token goes live. You can only pick one per launch."
+                  >
+                    <div className="launch-type-toggle">
+                      <button
+                        type="button"
+                        className={`launch-type-option ${form.launchType === "curve" ? "launch-type-option-active" : ""}`}
+                        onClick={() => patch({ launchType: "curve" })}
+                      >
+                        <span className="launch-type-title">Fair curve</span>
+                        <span className="launch-type-desc">
+                          Trades on the Foragepad bonding curve, then graduates to a locked Uniswap
+                          pool. Anti-snipe protected. Buy on Foragepad until graduation.
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`launch-type-option ${form.launchType === "instant" ? "launch-type-option-active" : ""}`}
+                        onClick={() => patch({ launchType: "instant" })}
+                      >
+                        <span className="launch-type-badge">Tradeable everywhere</span>
+                        <span className="launch-type-title">Instant DEX pool</span>
+                        <span className="launch-type-desc">
+                          Launches straight into a Uniswap V3 pool at a low market cap. Buyable on
+                          GMGN, wallets & Dexscreener from block one. No upfront ETH needed.
+                        </span>
+                      </button>
+                    </div>
+                  </SectionCard>
+
                   <SectionCard
                     title="Identity"
                     hint="This is how traders recognize your token everywhere on Furnace."
