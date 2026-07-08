@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="og-glow" cx="50%" cy="75%" r="55%">
+      <stop stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#dc2626" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#060403"/>
+    </radialGradient>
+    <linearGradient id="og-flame" x1="600" y1="120" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbbf24"/>
+      <stop offset="0.5" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="og-arc" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ef4444"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#060403"/>
+  <rect width="1200" height="630" fill="url(#og-glow)"/>
+  <ellipse cx="600" cy="200" rx="380" ry="160" stroke="url(#og-arc)" stroke-width="2" fill="none" opacity="0.35"/>
+  <path d="M600 95c-28 44-44 76-44 112a44 44 0 1088 0c0-36-16-68-44-112z" fill="url(#og-flame)"/>
+  <path d="M600 135c-14 22-22 40-22 56a22 22 0 1044 0c0-16-8-34-22-56z" fill="#fef3c7" fill-opacity="0.9"/>
+  <text x="600" y="310" text-anchor="middle" fill="#faf6f2" font-family="system-ui,-apple-system,sans-serif" font-size="80" font-weight="800" font-style="italic" letter-spacing="-3">furnace</text>
+  <text x="600" y="375" text-anchor="middle" fill="#f97316" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" letter-spacing="0.35em">LAUNCH ON ROBINHOOD CHAIN</text>
+  <text x="600" y="430" text-anchor="middle" fill="#8a7968" font-family="system-ui,-apple-system,sans-serif" font-size="18">Free bonding curves � Every trade burns $FURNACE</text>
+  <path d="M0 630 Q300 560 600 580 T1200 600 V630 H0Z" fill="#f97316" fill-opacity="0.12"/>
+</svg>

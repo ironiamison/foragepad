@@ -1,0 +1,401 @@
+/* Layered card surfaces — industrial luxury (layout unchanged) */
+
+:root {
+  --layer-bg: linear-gradient(
+    168deg,
+    rgba(18, 12, 10, 0.98) 0%,
+    rgba(11, 8, 6, 0.99) 46%,
+    rgba(7, 5, 4, 1) 100%
+  );
+  --layer-bg-hover: linear-gradient(
+    168deg,
+    rgba(20, 14, 11, 0.99) 0%,
+    rgba(13, 9, 7, 0.99) 46%,
+    rgba(8, 5, 4, 1) 100%
+  );
+  --layer-border: rgba(249, 115, 22, 0.11);
+  --layer-border-hover: rgba(249, 115, 22, 0.18);
+  --layer-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(0, 0, 0, 0.38),
+    0 1px 0 rgba(249, 115, 22, 0.05),
+    0 10px 36px rgba(0, 0, 0, 0.44),
+    0 0 20px rgba(249, 115, 22, 0.03);
+  --layer-shadow-hover:
+    inset 0 1px 0 rgba(255, 230, 200, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(249, 115, 22, 0.09),
+    0 1px 0 rgba(249, 115, 22, 0.06),
+    0 14px 44px rgba(0, 0, 0, 0.48),
+    0 0 28px rgba(249, 115, 22, 0.05);
+  --layer-shadow-active:
+    inset 0 1px 0 rgba(255, 210, 160, 0.1),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(249, 115, 22, 0.16),
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    0 0 32px rgba(249, 115, 22, 0.06);
+  --layer-inset-well:
+    inset 0 2px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 200, 150, 0.04),
+    0 1px 0 rgba(255, 200, 150, 0.03);
+  --layer-recess:
+    linear-gradient(180deg, rgba(5, 3, 2, 0.55) 0%, rgba(8, 5, 4, 0.92) 100%);
+}
+
+/* ── Shared layered shell ── */
+.card,
+.forge-card,
+.feed-row,
+.feature-block,
+.platform-stats,
+.stats-strip,
+.launch-preset-card,
+.launch-preview-panel,
+.launch-preview-card,
+.launch-preview-info,
+.launch-chain-card,
+.launch-advanced,
+.pulse-item,
+.pulse-stat-card,
+.pulse-column,
+.pulse-activity-bar,
+.trend-printr-card,
+.trending-card,
+.docs-card,
+.docs-profile-card,
+.empty-launches,
+.preview-banner,
+.featured-arrow {
+  position: relative;
+  isolation: isolate;
+  background: var(--layer-bg);
+  border: 1px solid var(--layer-border);
+  box-shadow: var(--layer-shadow);
+  transition: var(--transition-interactive);
+}
+
+.card::before,
+.forge-card::before,
+.feed-row::before,
+.feature-block::before,
+.platform-stats::before,
+.stats-strip::before,
+.launch-preset-card::before,
+.launch-preview-panel::before,
+.launch-preview-card::before,
+.launch-preview-info::before,
+.launch-chain-card::before,
+.launch-advanced::before,
+.pulse-item::before,
+.pulse-stat-card::before,
+.pulse-column::before,
+.pulse-activity-bar::before,
+.trend-printr-card::before,
+.trending-card::before,
+.docs-card::before,
+.docs-profile-card::before,
+.empty-launches::before,
+.preview-banner::before,
+.featured-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 215, 170, 0.08) 0%,
+    rgba(255, 200, 150, 0.025) 24%,
+    transparent 48%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card::after,
+.forge-card::after,
+.feed-row::after,
+.feature-block::after,
+.platform-stats::after,
+.stats-strip::after,
+.launch-preset-card::after,
+.launch-preview-panel::after,
+.launch-preview-card::after,
+.launch-preview-info::after,
+.launch-chain-card::after,
+.launch-advanced::after,
+.pulse-item::after,
+.pulse-stat-card::after,
+.pulse-column::after,
+.pulse-activity-bar::after,
+.trend-printr-card::after,
+.trending-card::after,
+.docs-card::after,
+.docs-profile-card::after,
+.empty-launches::after,
+.preview-banner::after,
+.featured-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 150, 0.035),
+    inset 0 -12px 24px rgba(249, 115, 22, 0.02);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card > *,
+.forge-card > *,
+.feed-row > *,
+.feature-block > *,
+.launch-preset-card > *,
+.launch-preview-card > *,
+.pulse-item > *,
+.trend-printr-card > *,
+.trending-card > *,
+.docs-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Featured / forge cards ── */
+.forge-card {
+  overflow: hidden;
+}
+
+.forge-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--layer-border-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+.forge-card-active {
+  border-color: rgba(249, 115, 22, 0.26);
+  box-shadow: var(--layer-shadow-active);
+}
+
+.forge-card-art {
+  background: var(--layer-recess);
+  box-shadow: var(--layer-inset-well);
+  border-bottom: 1px solid rgba(255, 200, 150, 0.04);
+}
+
+.forge-card-body {
+  background: linear-gradient(180deg, rgba(6, 4, 3, 0.4) 0%, rgba(4, 3, 2, 0.85) 100%);
+  border-top: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.forge-card-change-up,
+.forge-card-change-inline.forge-card-change-up {
+  color: #fbbf24;
+}
+
+.forge-card-change-down,
+.forge-card-change-inline.forge-card-change-down {
+  color: #dc6b4a;
+}
+
+.featured-slot {
+  transition:
+    transform var(--motion-slow) var(--ease-spring),
+    opacity var(--motion-base) var(--ease-spring);
+}
+
+.featured-arrow:hover {
+  transform: translateY(-1px);
+  border-color: var(--layer-border-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+/* ── Home panels ── */
+.platform-stats {
+  padding: 24px 28px;
+}
+
+.feature-block:hover,
+.card-hover:hover,
+.docs-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--layer-border-hover);
+  background: var(--layer-bg-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+.card-hover {
+  transition: var(--transition-interactive);
+}
+
+.platform-stat-icon,
+.feature-block-icon,
+.launch-preset-art .token-avatar {
+  background: linear-gradient(165deg, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0.04) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 160, 0.08),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Lists ── */
+.feed-list {
+  gap: 10px;
+}
+
+.feed-row {
+  padding: 14px 18px;
+}
+
+.feed-row:hover {
+  transform: translateX(3px);
+  border-color: var(--layer-border-hover);
+  background: var(--layer-bg-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+/* ── Trending wheel cards ── */
+.trend-printr-card {
+  overflow: hidden;
+}
+
+.trend-printr-card:hover {
+  border-color: var(--layer-border-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+.trend-printr-card-active {
+  border-color: rgba(249, 115, 22, 0.24);
+  box-shadow: var(--layer-shadow-active);
+}
+
+.trend-printr-art {
+  background: var(--layer-recess);
+  box-shadow: var(--layer-inset-well);
+}
+
+.trend-printr-meta {
+  background: linear-gradient(180deg, rgba(6, 4, 3, 0.35) 0%, rgba(4, 3, 2, 0.9) 100%);
+  border-top: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.trending-card-featured {
+  box-shadow: var(--layer-shadow-active);
+}
+
+/* ── Launch ── */
+.launch-preset-card {
+  padding: 12px 10px 14px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.launch-preset-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--layer-border-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+.launch-preset-card-active {
+  border-color: rgba(249, 115, 22, 0.26);
+  box-shadow: var(--layer-shadow-active);
+}
+
+.launch-preview-panel {
+  padding: 16px;
+}
+
+.launch-preview-card {
+  background: linear-gradient(180deg, rgba(5, 3, 2, 0.6) 0%, rgba(8, 5, 4, 0.95) 100%);
+  box-shadow:
+    var(--layer-inset-well),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.launch-preview-info {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+
+/* ── Pulse ── */
+.pulse-stat-card {
+  border-radius: var(--radius);
+}
+
+.pulse-column {
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.pulse-column-head {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.06) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(249, 115, 22, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 150, 0.04);
+}
+
+.pulse-column--almost .pulse-column-head {
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.09) 0%, transparent 100%);
+}
+
+.pulse-item:hover {
+  border-color: var(--layer-border-hover);
+  box-shadow: var(--layer-shadow-hover);
+}
+
+.pulse-icon {
+  background: linear-gradient(165deg, rgba(249, 115, 22, 0.08) 0%, rgba(12, 8, 6, 0.95) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.12);
+  box-shadow: var(--layer-inset-well);
+}
+
+/* ── Docs ── */
+.docs-card {
+  padding: 20px;
+  gap: 8px;
+}
+
+.docs-profile-card {
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+}
+
+/* ── Misc panels ── */
+.empty-launches {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.preview-banner {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.preview-banner-badge {
+  box-shadow: inset 0 1px 0 rgba(255, 220, 180, 0.1);
+}
+
+/* ── Legacy trending carousel ── */
+.trending-card {
+  overflow: hidden;
+}
+
+.trending-card-body {
+  background: var(--layer-recess);
+  border-top: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-card:hover,
+  .feature-block:hover,
+  .feed-row:hover,
+  .docs-card:hover,
+  .launch-preset-card:hover,
+  .featured-arrow:hover {
+    transform: none;
+  }
+}

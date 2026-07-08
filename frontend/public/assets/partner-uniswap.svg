@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="32" viewBox="0 0 100 32" fill="none">
+  <circle cx="16" cy="16" r="14" fill="#FF007A" fill-opacity="0.15"/>
+  <path d="M16 8c-2 4-4 6-4 9a4 4 0 108 0c0-3-2-5-4-9z" fill="#FF007A"/>
+  <text x="36" y="21" fill="#c4b5a8" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Uniswap V3</text>
+</svg>

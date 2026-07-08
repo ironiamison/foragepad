@@ -1,0 +1,40 @@
+# ─── Secrets — never commit ───────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*keystore*
+
+# ─── Node / Next.js (frontend) ────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/.vercel
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# ─── Foundry (furnace) ────────────────────────────────────────────────────
+/furnace/cache/
+/furnace/out/
+/furnace/broadcast/*/31337/
+/furnace/broadcast/**/dry-run/
+/furnace/docs/
+
+# ─── Misc ─────────────────────────────────────────────────────────────────
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.idea/
+.vscode/

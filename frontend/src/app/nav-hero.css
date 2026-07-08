@@ -1,0 +1,498 @@
+/* Navigation + hero polish only — industrial luxury */
+
+:root {
+  --header-h: 76px;
+  --steel-highlight: inset 0 1px 0 rgba(255, 220, 180, 0.06);
+  --steel-depth: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ── Header: machined black steel ── */
+.site-header {
+  background: rgba(6, 4, 3, 0.88);
+  backdrop-filter: blur(24px) saturate(1.1);
+  border-bottom: 1px solid rgba(249, 115, 22, 0.1);
+  box-shadow:
+    var(--steel-highlight),
+    0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.header-inner {
+  padding: 0 20px 0 12px;
+  gap: 16px;
+}
+
+/* Wordmark */
+.wordmark-with-logo {
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+}
+
+.wordmark-with-logo .wordmark-logo {
+  width: 58px;
+  height: 58px;
+}
+
+.wordmark-text {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  padding-bottom: 3px;
+}
+
+.wordmark-text::after {
+  height: 2px;
+  background: linear-gradient(90deg, #7c2d12, #f97316, #fbbf24);
+  opacity: 0.85;
+  border-radius: 1px;
+}
+
+.site-header .furnace-logo-img.logo-glow {
+  filter: drop-shadow(0 2px 10px rgba(249, 115, 22, 0.3));
+}
+
+/* Nav links — forged, not neon */
+.header-nav {
+  gap: 2px;
+  margin-left: 0;
+}
+
+.nav-bracket {
+  padding: 8px 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  transition: var(--transition-interactive);
+}
+
+.nav-bracket-open,
+.nav-bracket-close {
+  opacity: 0.35;
+  transition: opacity var(--motion-base) var(--ease-spring), color var(--motion-fast) var(--ease-spring);
+}
+
+.nav-bracket:hover {
+  color: var(--text-secondary);
+  background: rgba(249, 115, 22, 0.04);
+  transform: translateY(-1px);
+}
+
+.nav-bracket:hover .nav-bracket-open,
+.nav-bracket:hover .nav-bracket-close {
+  opacity: 0.55;
+}
+
+.nav-bracket-active {
+  color: var(--text);
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.07) 0%, rgba(249, 115, 22, 0.02) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 150, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: none;
+  position: relative;
+}
+
+.nav-bracket-active::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.45), transparent);
+}
+
+.nav-bracket-active .nav-bracket-open,
+.nav-bracket-active .nav-bracket-close {
+  color: rgba(251, 191, 36, 0.55);
+  opacity: 1;
+}
+
+/* Header controls */
+.site-header .search-bar,
+.site-header .wallet-pill,
+.site-header .chain-pill,
+.site-header .lang-pill,
+.site-header .rh-chain-pill,
+.site-header .menu-btn,
+.site-header .icon-btn {
+  background: linear-gradient(180deg, rgba(16, 11, 9, 0.96) 0%, rgba(9, 6, 5, 0.98) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.1);
+  box-shadow: var(--steel-highlight), var(--steel-depth);
+  transition: var(--transition-interactive);
+}
+
+.site-header .search-bar:focus-within {
+  border-color: rgba(249, 115, 22, 0.22);
+  box-shadow:
+    var(--steel-highlight),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.site-header .wallet-pill:hover,
+.site-header .menu-btn:hover,
+.site-header .icon-btn:hover {
+  border-color: rgba(249, 115, 22, 0.2);
+  transform: translateY(-1px);
+}
+
+.site-header .rh-chain-leaf {
+  background: #d97706;
+  box-shadow: 0 0 5px rgba(251, 191, 36, 0.3);
+}
+
+.site-header .wallet-avatar {
+  background: conic-gradient(from 200deg, #451a03, #c2410c, #f97316, #fbbf24, #9a3412, #451a03);
+}
+
+.mobile-menu {
+  background: rgba(6, 4, 3, 0.97);
+  border-top: 1px solid rgba(249, 115, 22, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 150, 0.04);
+}
+
+.mobile-menu .nav-bracket {
+  padding: 12px 8px;
+  border-radius: 6px;
+}
+
+/* ── Hero atmosphere ── */
+.forge-hero {
+  border-bottom: 1px solid rgba(249, 115, 22, 0.08);
+  min-height: min(88vh, 760px);
+}
+
+.forge-hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.82;
+  filter: saturate(1.1) brightness(0.74) contrast(1.08);
+}
+
+.forge-hero-bg-img {
+  opacity: 0.38;
+  filter: saturate(0.9) brightness(0.68) contrast(1.08);
+}
+
+.forge-hero-bg-vignette {
+  background:
+    linear-gradient(90deg, rgba(6, 4, 3, 0.97) 0%, rgba(6, 4, 3, 0.72) 38%, rgba(6, 4, 3, 0.45) 62%, rgba(6, 4, 3, 0.88) 100%),
+    linear-gradient(180deg, rgba(6, 4, 3, 0.35) 0%, rgba(6, 4, 3, 0.55) 55%, rgba(6, 4, 3, 0.92) 88%, var(--bg) 100%);
+}
+
+.forge-hero-bg-radial {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 42% at 46% 40%, rgba(249, 115, 22, 0.11) 0%, transparent 58%),
+    radial-gradient(ellipse 30% 28% at 60% 52%, rgba(251, 191, 36, 0.05) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.forge-hero-bg-smoke {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 38% at 48% 72%, rgba(35, 18, 10, 0.32) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 32% at 32% 78%, rgba(25, 12, 7, 0.22) 0%, transparent 58%);
+  opacity: 0.5;
+  animation: nh-smoke-drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.forge-hero-bg-heat {
+  position: absolute;
+  inset: -4% -1%;
+  background: radial-gradient(ellipse 48% 34% at 50% 46%, rgba(249, 115, 22, 0.07) 0%, transparent 68%);
+  filter: blur(26px);
+  opacity: 0.5;
+  animation: nh-heat-haze 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.forge-hero-bg-embers {
+  opacity: 0.35;
+}
+
+.forge-hero-embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.forge-ember {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.75);
+  box-shadow: 0 0 4px rgba(249, 115, 22, 0.35);
+  animation: nh-ember-rise var(--ease-spring) infinite;
+  opacity: 0;
+}
+
+.forge-hero-badge {
+  box-shadow: var(--steel-highlight), inset 0 0 0 1px rgba(249, 115, 22, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.forge-hero-title {
+  text-shadow: 0 2px 32px rgba(0, 0, 0, 0.85);
+}
+
+.forge-hero-title-accent {
+  background: linear-gradient(135deg, #f5e6d0 0%, #fbbf24 42%, #f97316 78%, #c2410c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 2px 18px rgba(249, 115, 22, 0.4));
+}
+
+.forge-hero-sub {
+  color: rgba(196, 181, 168, 0.92);
+}
+
+/* Sound toggle for the background video */
+.forge-hero-sound {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(10, 6, 4, 0.6);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.forge-hero-sound:hover {
+  color: var(--text);
+  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(10, 6, 4, 0.8);
+}
+
+.forge-hero-sound-on {
+  color: var(--accent-hover);
+  border-color: rgba(249, 115, 22, 0.6);
+  box-shadow: 0 0 20px -4px rgba(249, 115, 22, 0.5);
+}
+
+/* ── Mobile hero: make the video the star ── */
+@media (max-width: 1023px) {
+  /* Fill the visible viewport (svh accounts for mobile browser chrome). */
+  .forge-hero {
+    min-height: 90svh;
+  }
+
+  /* Let the footage breathe — brighter, less washed out than desktop. */
+  .forge-hero-bg-video {
+    opacity: 0.96;
+    filter: saturate(1.14) brightness(0.86) contrast(1.05);
+    object-position: center 32%;
+  }
+
+  /* Desktop uses a left-heavy 90deg vignette for side-by-side copy. On mobile
+     the copy sits at the bottom, so use a vertical gradient: clear through the
+     top (enjoy the video), darkening toward the bottom (readable headline). */
+  .forge-hero-bg-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 4, 3, 0.4) 0%,
+      rgba(6, 4, 3, 0.1) 26%,
+      rgba(6, 4, 3, 0.12) 46%,
+      rgba(6, 4, 3, 0.62) 74%,
+      rgba(6, 4, 3, 0.95) 100%
+    );
+  }
+
+  /* Anchor content to the bottom so the top of the screen is pure video. */
+  .forge-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 32px 0 40px;
+    align-items: end;
+    align-content: end;
+    min-height: 90svh;
+  }
+
+  .forge-hero-copy {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .forge-hero-title {
+    font-size: clamp(2.5rem, 12vw, 3.25rem);
+    line-height: 0.92;
+  }
+
+  .forge-hero-sub {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .forge-hero-ctas {
+    margin-top: 22px;
+    gap: 10px;
+  }
+
+  /* Full-width, thumb-friendly CTAs. */
+  .forge-hero .btn-forge-primary,
+  .forge-hero .btn-forge-secondary {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  /* Move the sound toggle up over the open video area, clear of the copy/CTAs. */
+  .forge-hero-sound {
+    top: calc(var(--header-h) + 12px);
+    bottom: auto;
+    right: 14px;
+    padding: 9px;
+  }
+
+  .forge-hero-sound span {
+    display: none;
+  }
+
+  /* Clean, immersive video hero on phones — the live feed lives just below. */
+  .forge-hero .live-forge-panel {
+    display: none;
+  }
+}
+
+/* Hero CTAs — forged metal */
+.forge-hero .btn-forge-primary {
+  background: linear-gradient(180deg, rgba(20, 13, 10, 0.98) 0%, rgba(8, 5, 4, 0.99) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 160, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(249, 115, 22, 0.05);
+  transition: var(--transition-interactive);
+}
+
+.forge-hero .btn-forge-primary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 8px 28px rgba(0, 0, 0, 0.5),
+    0 2px 10px rgba(249, 115, 22, 0.07);
+}
+
+.forge-hero .btn-forge-secondary {
+  background: linear-gradient(180deg, rgba(14, 9, 7, 0.92) 0%, rgba(8, 5, 4, 0.96) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.12);
+  box-shadow: var(--steel-highlight), var(--steel-depth);
+  transition: var(--transition-interactive);
+}
+
+.forge-hero .btn-forge-secondary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(249, 115, 22, 0.26);
+  color: var(--text);
+}
+
+/* Live forge — hero sidebar */
+.live-forge-panel {
+  background: linear-gradient(168deg, rgba(13, 9, 8, 0.94) 0%, rgba(7, 5, 4, 0.97) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.11);
+  box-shadow:
+    var(--steel-highlight),
+    var(--steel-depth),
+    0 0 0 1px rgba(249, 115, 22, 0.08),
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(249, 115, 22, 0.03);
+  transition:
+    border-color var(--motion-base) var(--ease-spring),
+    box-shadow var(--motion-slow) var(--ease-spring);
+}
+
+.live-forge-panel:hover {
+  border-color: rgba(249, 115, 22, 0.16);
+}
+
+.live-forge-dot {
+  background: #f97316;
+  box-shadow: 0 0 5px rgba(249, 115, 22, 0.4);
+}
+
+.live-forge-item {
+  border-radius: 8px;
+  transition: var(--transition-interactive);
+}
+
+.live-forge-item:hover {
+  background: rgba(249, 115, 22, 0.05);
+  transform: translateX(2px);
+}
+
+.live-forge-viewall {
+  transition: color var(--motion-fast) var(--ease-spring);
+}
+
+.live-forge-viewall:hover {
+  color: var(--accent);
+}
+
+@keyframes nh-smoke-drift {
+  0% { transform: translateX(0) translateY(0); opacity: 0.55; }
+  100% { transform: translateX(1.5%) translateY(-1%); opacity: 0.72; }
+}
+
+@keyframes nh-heat-haze {
+  0%, 100% { transform: scale(1); opacity: 0.42; filter: blur(26px); }
+  50% { transform: scale(1.02); opacity: 0.55; filter: blur(30px); }
+}
+
+@keyframes nh-ember-rise {
+  0% { opacity: 0; transform: translateY(0) scale(1); }
+  10% { opacity: 0.7; }
+  80% { opacity: 0.25; }
+  100% { opacity: 0; transform: translateY(-100px) translateX(8px) scale(0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-hero-bg-smoke,
+  .forge-hero-bg-heat,
+  .forge-ember,
+  .forge-hero-bg-video {
+    animation: none !important;
+  }
+
+  .forge-hero-bg-video {
+    display: none;
+  }
+
+  .nav-bracket:hover,
+  .forge-hero .btn-forge-primary:hover,
+  .forge-hero .btn-forge-secondary:hover,
+  .live-forge-item:hover {
+    transform: none;
+  }
+}

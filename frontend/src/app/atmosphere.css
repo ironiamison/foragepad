@@ -1,0 +1,428 @@
+/* Premium ambient lighting & depth — atmosphere only (no layout changes) */
+
+:root {
+  --ambient-warm: rgba(249, 115, 22, 0.085);
+  --ambient-ember: rgba(251, 191, 36, 0.055);
+  --ambient-heat: rgba(239, 68, 68, 0.045);
+  --ambient-ceiling: rgba(255, 230, 200, 0.038);
+  --ambient-vignette: rgba(0, 0, 0, 0.52);
+  --depth-floor: rgba(249, 115, 22, 0.06);
+  --depth-rim: rgba(255, 210, 160, 0.05);
+  --layer-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(0, 0, 0, 0.38),
+    0 1px 0 rgba(249, 115, 22, 0.05),
+    0 10px 36px rgba(0, 0, 0, 0.44),
+    0 0 28px rgba(249, 115, 22, 0.04);
+  --layer-shadow-hover:
+    inset 0 1px 0 rgba(255, 230, 200, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(249, 115, 22, 0.09),
+    0 1px 0 rgba(249, 115, 22, 0.06),
+    0 14px 44px rgba(0, 0, 0, 0.48),
+    0 0 36px rgba(249, 115, 22, 0.06);
+}
+
+/* ── Base depth gradient ── */
+body {
+  background:
+    radial-gradient(ellipse 100% 80% at 50% -30%, rgba(255, 220, 180, 0.03) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 50% at 50% 110%, var(--depth-floor) 0%, transparent 62%),
+    var(--bg);
+}
+
+/* ── Global fixed light rig ── */
+.page-shell {
+  isolation: isolate;
+}
+
+.page-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -18%, var(--ambient-ceiling) 0%, transparent 52%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 42%, var(--ambient-vignette) 100%);
+}
+
+.page-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 48% 38% at 0% 100%, var(--ambient-warm) 0%, transparent 58%),
+    radial-gradient(ellipse 48% 38% at 100% 100%, var(--ambient-heat) 0%, transparent 58%),
+    radial-gradient(ellipse 32% 24% at 88% 12%, var(--ambient-ember) 0%, transparent 62%),
+    radial-gradient(ellipse 28% 22% at 12% 18%, rgba(249, 115, 22, 0.03) 0%, transparent 62%);
+}
+
+/* ── Film grain + warm wash ── */
+.grid-bg::after {
+  opacity: 0.26;
+  mix-blend-mode: overlay;
+  background-image:
+    linear-gradient(180deg, rgba(249, 115, 22, 0.012) 0%, transparent 40%, rgba(0, 0, 0, 0.08) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ── Backdrop & fire canvas ── */
+.furnace-fire-canvas {
+  opacity: 0.62;
+  mix-blend-mode: screen;
+}
+
+.furnace-backdrop-glow {
+  width: 140%;
+  height: 62%;
+  bottom: -22%;
+  background:
+    radial-gradient(ellipse at center, rgba(249, 115, 22, 0.16) 0%, rgba(194, 65, 12, 0.07) 32%, transparent 72%),
+    radial-gradient(ellipse 85% 55% at 50% 100%, rgba(251, 191, 36, 0.06) 0%, transparent 65%);
+  filter: blur(2px);
+}
+
+.furnace-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249, 115, 22, 0.05) 0%, transparent 58%),
+    linear-gradient(180deg, transparent 55%, rgba(6, 4, 3, 0.35) 100%);
+  pointer-events: none;
+}
+
+.furnace-backdrop-embers {
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+/* ── Content corridor light ── */
+.page-content::before {
+  content: "";
+  position: fixed;
+  top: var(--header-h);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 1320px);
+  height: min(72vh, 720px);
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    rgba(255, 220, 180, 0.04) 0%,
+    transparent 68%
+  );
+}
+
+/* ── Header light spill ── */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -48px;
+  height: 48px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.04) 0%, transparent 100%);
+}
+
+/* ── Hero depth pass ── */
+.forge-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 55% 45% at 28% 68%, rgba(249, 115, 22, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 40% 35% at 72% 42%, rgba(251, 191, 36, 0.04) 0%, transparent 58%);
+}
+
+.forge-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--bg) 0%, transparent 18%);
+  pointer-events: none;
+}
+
+.forge-hero-title-accent {
+  filter: drop-shadow(0 2px 16px rgba(249, 115, 22, 0.22));
+}
+
+/* ── Home section light pools ── */
+.featured-section::before,
+.home-bottom::before,
+.home-features::before,
+.home-explore::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.featured-section {
+  position: relative;
+}
+
+.featured-section::before {
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 900px);
+  height: 280px;
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 0%,
+    rgba(249, 115, 22, 0.07) 0%,
+    transparent 72%
+  );
+}
+
+.featured-track-wrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 120px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.09) 0%, transparent 70%);
+  filter: blur(8px);
+  z-index: -1;
+}
+
+.home-bottom,
+.home-features,
+.home-explore {
+  position: relative;
+}
+
+.home-bottom::before {
+  inset: -20px -40px;
+  background: radial-gradient(
+    ellipse 65% 80% at 50% 50%,
+    rgba(249, 115, 22, 0.05) 0%,
+    transparent 70%
+  );
+}
+
+.home-features::before {
+  inset: -16px -32px;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 40%,
+    rgba(251, 191, 36, 0.035) 0%,
+    transparent 68%
+  );
+}
+
+.home-explore::before {
+  inset: -12px -24px 0;
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 0%,
+    rgba(249, 115, 22, 0.04) 0%,
+    transparent 65%
+  );
+}
+
+/* ── Section title shelf light ── */
+.home-section-title,
+.featured-title,
+.section-title {
+  text-shadow: 0 1px 24px rgba(249, 115, 22, 0.12);
+}
+
+.home-section-title::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.45), transparent);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.2);
+}
+
+/* ── Panel ambient rim glow ── */
+.platform-stats::after,
+.stats-strip-furnace::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 150, 0.035),
+    inset 0 -12px 24px rgba(249, 115, 22, 0.02),
+    0 0 48px rgba(249, 115, 22, 0.04);
+}
+
+.platform-stats {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 16px 48px rgba(0, 0, 0, 0.42),
+    0 0 40px rgba(249, 115, 22, 0.05);
+}
+
+.live-forge-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 16px 48px rgba(0, 0, 0, 0.48),
+    0 0 36px rgba(249, 115, 22, 0.05);
+}
+
+.stats-strip-glow {
+  width: 72%;
+  height: 90%;
+  bottom: -45%;
+  background: radial-gradient(ellipse, rgba(249, 115, 22, 0.2) 0%, transparent 72%);
+  filter: blur(4px);
+}
+
+.forge-card-active,
+.trend-printr-card-active {
+  filter: drop-shadow(0 0 20px rgba(249, 115, 22, 0.12));
+}
+
+/* ── Page-specific atmosphere ── */
+.pulse-page.grid-bg,
+.launch-page.grid-bg {
+  background-image:
+    linear-gradient(rgba(249, 115, 22, 0.016) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 115, 22, 0.016) 1px, transparent 1px),
+    radial-gradient(ellipse 50% 40% at 0% 100%, var(--ambient-warm) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, var(--ambient-heat) 0%, transparent 58%),
+    radial-gradient(ellipse 70% 45% at 50% 100%, var(--depth-floor) 0%, transparent 62%);
+  background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.pulse-page-main::before,
+.launch-main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 960px);
+  height: 320px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 80% 100% at 50% 0%,
+    rgba(249, 115, 22, 0.06) 0%,
+    transparent 70%
+  );
+}
+
+.pulse-page-main,
+.launch-main {
+  position: relative;
+}
+
+.docs-shell::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 45%;
+  height: 55%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 70% 60% at 100% 0%,
+    rgba(249, 115, 22, 0.035) 0%,
+    transparent 65%
+  );
+}
+
+.docs-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(249, 115, 22, 0.08) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255, 220, 180, 0.03) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.docs-sidebar {
+  box-shadow: inset 1px 0 0 rgba(255, 200, 150, 0.03);
+}
+
+/* ── Token / trade depth ── */
+.trade-panel-sticky .card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(249, 115, 22, 0.12),
+    0 20px 56px rgba(0, 0, 0, 0.5),
+    0 0 36px rgba(249, 115, 22, 0.06);
+}
+
+/* ── Footer floor ── */
+.site-footer {
+  position: relative;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(6, 4, 3, 0.65) 24%, rgba(4, 3, 2, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--depth-rim),
+    inset 0 12px 32px rgba(249, 115, 22, 0.02);
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 720px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.35), transparent);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.15);
+}
+
+.site-footer::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 160px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center bottom, rgba(249, 115, 22, 0.06) 0%, transparent 70%);
+}
+
+/* ── Mobile nav depth ── */
+.mobile-nav {
+  background:
+    linear-gradient(180deg, rgba(10, 7, 5, 0.72) 0%, rgba(6, 4, 3, 0.96) 100%);
+  box-shadow:
+    0 -1px 0 rgba(255, 200, 150, 0.05),
+    0 -12px 40px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(249, 115, 22, 0.04);
+  backdrop-filter: blur(20px) saturate(1.15);
+}
+
+.mobile-nav-item-active {
+  text-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+}
+
+/* ── Progress ember glow ── */
+.progress-glow .progress-bar,
+.furnace-bar-fill {
+  box-shadow:
+    0 0 10px rgba(249, 115, 22, 0.4),
+    0 0 20px rgba(249, 115, 22, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .furnace-backdrop-glow,
+  .furnace-backdrop-embers {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="hg1" cx="50%" cy="85%" r="55%">
+      <stop stop-color="#ef4444" stop-opacity="0.35"/>
+      <stop offset="0.4" stop-color="#f97316" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#060403" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hg2" cx="50%" cy="40%" r="40%">
+      <stop stop-color="#f97316" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#060403" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ef4444"/>
+      <stop offset="0.25" stop-color="#f97316"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="0.75" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0">
+      <stop stop-color="#dc2626" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#f97316" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#fef3c7" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="#060403"/>
+  <rect width="1200" height="600" fill="url(#hg1)"/>
+  <rect width="1200" height="600" fill="url(#hg2)"/>
+  <ellipse cx="600" cy="280" rx="420" ry="200" stroke="url(#arc)" stroke-width="2" fill="none" opacity="0.45"/>
+  <ellipse cx="600" cy="280" rx="380" ry="175" stroke="url(#arc)" stroke-width="1" fill="none" opacity="0.2"/>
+  <path d="M0 600 L0 420 Q200 320 400 400 Q600 480 800 360 Q1000 240 1200 380 L1200 600 Z" fill="url(#fl)" opacity="0.7"/>
+  <path d="M0 600 L0 480 Q300 400 600 460 Q900 520 1200 440 L1200 600 Z" fill="url(#fl)" opacity="0.4"/>
+  <g opacity="0.5">
+    <circle cx="180" cy="520" r="2" fill="#fbbf24"/>
+    <circle cx="320" cy="540" r="1.5" fill="#f97316"/>
+    <circle cx="480" cy="530" r="2" fill="#fef3c7"/>
+    <circle cx="720" cy="545" r="1.5" fill="#fb923c"/>
+    <circle cx="900" cy="525" r="2" fill="#fbbf24"/>
+    <circle cx="1050" cy="535" r="1.5" fill="#f97316"/>
+  </g>
+  <g transform="translate(600 200)" opacity="0.9">
+    <path d="M0 80 C-20 40 -30 10 -25 -20 C-15 20 -5 50 0 80Z" fill="#f97316" opacity="0.6"/>
+    <path d="M0 80 C20 35 35 5 28 -25 C15 25 5 55 0 80Z" fill="#ef4444" opacity="0.5"/>
+    <path d="M0 70 C-8 35 -10 15 -8 -5 C-4 25 0 50 0 70Z" fill="#fef3c7" opacity="0.8"/>
+    <path d="M0 70 C10 30 12 10 8 -8 C4 28 0 48 0 70Z" fill="#fbbf24" opacity="0.7"/>
+  </g>
+</svg>

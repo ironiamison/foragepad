@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="320" viewBox="0 0 1440 320" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="dh1" cx="50%" cy="100%" r="70%">
+      <stop stop-color="#f97316" stop-opacity="0.25"/>
+      <stop offset="0.6" stop-color="#dc2626" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#060403" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dh2" x1="0" y1="0" x2="1440" y2="0">
+      <stop stop-color="#ef4444" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#f97316" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#ef4444" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" stroke="#f97316" stroke-opacity="0.04" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="320" fill="#080504"/>
+  <rect width="1440" height="320" fill="url(#grid)"/>
+  <rect width="1440" height="320" fill="url(#dh1)"/>
+  <rect width="1440" height="80" y="240" fill="url(#dh2)"/>
+  <ellipse cx="720" cy="200" rx="500" ry="120" stroke="#f97316" stroke-opacity="0.12" stroke-width="1" fill="none"/>
+  <path d="M0 320 Q360 260 720 280 T1440 300 V320 H0Z" fill="#f97316" fill-opacity="0.06"/>
+</svg>

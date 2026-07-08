@@ -1,0 +1,235 @@
+/* Spring motion system — all interactive hovers & transitions (180–250ms) */
+
+/* ── Shared interactive transition ── */
+a,
+button,
+[role="button"],
+input,
+textarea,
+select,
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-outline,
+.btn-gradient,
+.btn-sm,
+.btn-forge-primary,
+.btn-forge-secondary,
+.nav-bracket,
+.nav-bracket-open,
+.nav-bracket-close,
+.wallet-pill,
+.chain-pill,
+.lang-pill,
+.rh-chain-pill,
+.menu-btn,
+.icon-btn,
+.search-bar,
+.copy-btn,
+.pulse-expand-btn,
+.docs-nav-link,
+.partner-chip,
+.partner-chip-logo,
+.featured-viewall,
+.live-forge-viewall,
+.pulse-token-row,
+.pulse-token-row::before,
+.pulse-row,
+.pulse-column-viewall,
+.pulse-column-foot-btn,
+.pulse-activity-viewall,
+.featured-arrow,
+.launch-dropzone,
+.launch-preset-how,
+.launch-preset-card,
+.launch-continue-btn,
+.launch-back-btn,
+.fee-mode-btn,
+.launch-supply-btn,
+.tab,
+.filter-pill,
+.profile-tile,
+.pulse-search,
+.trend-wheel-dot,
+.trend-wheel-slot,
+.launch-stepper-diamond,
+.toolbar-filters-btn,
+.chain-guard-btn,
+.card,
+.card-hover,
+.forge-card,
+.feed-row,
+.feature-block,
+.docs-card,
+.trend-printr-card,
+.trending-card,
+.prose-furnace a,
+.footer-links a {
+  transition: var(--transition-interactive);
+}
+
+/* ── Button lift on hover ── */
+.btn-gradient:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-outline:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn.btn-outline.btn-hero:hover {
+  transform: translateY(-2px);
+}
+
+.fee-mode-btn:hover,
+.launch-supply-btn:hover,
+.filter-pill:hover,
+.profile-tile:hover {
+  transform: translateY(-1px);
+}
+
+.trend-wheel-dot:hover {
+  transform: scale(1.2);
+}
+
+.launch-stepper-diamond:hover {
+  transform: rotate(45deg) scale(1.04);
+}
+
+.launch-back-btn:hover {
+  transform: translateX(-2px);
+}
+
+.launch-continue-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* ── Feed & pulse rows ── */
+.pulse-token-row:hover {
+  transform: translateX(3px);
+}
+
+.pulse-token-row:hover::before {
+  opacity: 1;
+}
+
+.pulse-row:hover {
+  transform: translateX(2px);
+}
+
+.pulse-expand-btn:hover {
+  transform: scale(1.04);
+}
+
+.pulse-column-foot-btn:hover {
+  transform: translateY(-1px);
+}
+
+.copy-btn:hover {
+  transform: scale(1.06);
+  color: var(--accent);
+}
+
+/* ── Docs & partners ── */
+.docs-nav-link:hover {
+  transform: translateX(2px);
+}
+
+.partner-chip:hover,
+.partner-chip-logo:hover {
+  transform: translateY(-2px);
+}
+
+.partner-chip-logo:hover .partner-logo {
+  opacity: 1;
+}
+
+/* ── Featured carousel ── */
+.featured-slot,
+.trending-slot {
+  transition:
+    transform var(--motion-slow) var(--ease-spring),
+    opacity var(--motion-base) var(--ease-spring);
+}
+
+.featured-arrow:hover {
+  transform: translateY(-1px);
+}
+
+.featured-viewall:hover,
+.live-forge-viewall:hover,
+.pulse-column-viewall:hover,
+.pulse-activity-viewall:hover {
+  transform: translateX(2px);
+}
+
+/* ── Launch wizard ── */
+.launch-dropzone:hover,
+.launch-dropzone-drag {
+  transform: scale(1.008);
+}
+
+.launch-preset-how:hover {
+  transform: translateY(-1px);
+}
+
+/* ── Tabs & toolbar ── */
+.tab:hover {
+  transform: translateY(-1px);
+}
+
+.toolbar-filters-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* ── Data-driven dimensions (spring, 250ms cap) ── */
+.progress-bar,
+.launch-preview-progress-fill,
+.furnace-bar-fill {
+  transition: width var(--motion-slow) var(--ease-spring);
+}
+
+.pulse-activity-bar-fill {
+  transition: height var(--motion-slow) var(--ease-spring);
+}
+
+/* ── Carousel / slot repositioning ── */
+.trend-wheel-slot,
+.trending-card-inner {
+  transition:
+    transform var(--motion-slow) var(--ease-spring),
+    opacity var(--motion-base) var(--ease-spring);
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .btn-gradient:hover,
+  .btn-primary:hover,
+  .btn-outline:hover,
+  .pulse-token-row:hover,
+  .pulse-row:hover,
+  .partner-chip:hover,
+  .featured-arrow:hover,
+  .copy-btn:hover,
+  .pulse-expand-btn:hover,
+  .launch-dropzone:hover,
+  .launch-continue-btn:hover,
+  .fee-mode-btn:hover,
+  .filter-pill:hover,
+  .profile-tile:hover,
+  .trend-wheel-dot:hover {
+    transform: none;
+  }
+}

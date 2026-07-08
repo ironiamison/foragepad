@@ -1,0 +1,168 @@
+/* ── Industrial luxury polish (structure unchanged) ── */
+
+:root {
+  --surface: #0d0908;
+  --surface-2: #110c0a;
+  --surface-3: #16100d;
+  --border: rgba(249, 115, 22, 0.12);
+  --border-light: rgba(249, 115, 22, 0.2);
+  --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --ease-spring-out: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-base: 220ms;
+  --motion-slow: 250ms;
+  --transition-interactive:
+    transform var(--motion-base) var(--ease-spring),
+    box-shadow var(--motion-slow) var(--ease-spring),
+    border-color var(--motion-base) var(--ease-spring),
+    background var(--motion-base) var(--ease-spring),
+    color var(--motion-fast) var(--ease-spring),
+    opacity var(--motion-fast) var(--ease-spring);
+  --machined-highlight: inset 0 1px 0 rgba(255, 220, 180, 0.06);
+  --machined-depth: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --shadow-warm-panel:
+    var(--machined-highlight),
+    var(--machined-depth),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(249, 115, 22, 0.04);
+  --shadow-warm-card:
+    inset 0 1px 0 rgba(255, 210, 160, 0.07),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(249, 115, 22, 0.1),
+    0 4px 20px rgba(0, 0, 0, 0.45),
+    0 12px 32px rgba(249, 115, 22, 0.04);
+  --rainbow: linear-gradient(90deg, #7c2d12, #c2410c, #f97316, #fbbf24, #c2410c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Ambient page — less grid noise, warmer floor light */
+.grid-bg,
+.furnace-page.grid-bg {
+  background-image:
+    linear-gradient(rgba(249, 115, 22, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 115, 22, 0.018) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249, 115, 22, 0.06) 0%, transparent 62%);
+  background-size: 56px 56px, 56px 56px, 100% 100%;
+}
+
+.furnace-backdrop-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(249, 115, 22, 0.1) 0%,
+    rgba(120, 40, 10, 0.04) 40%,
+    transparent 68%
+  );
+  animation: furnace-breathe 9s ease-in-out infinite;
+}
+
+.furnace-backdrop-embers {
+  opacity: 0.45;
+}
+
+/* Card surfaces → see cards.css */
+
+.featured-slot {
+  transition:
+    transform var(--motion-slow) var(--ease-spring),
+    opacity var(--motion-base) var(--ease-spring);
+}
+
+/* ── Progress bars ── */
+.furnace-bar-track {
+  height: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 200, 150, 0.04);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.furnace-bar-fill {
+  background: linear-gradient(90deg, #9a3412 0%, #f97316 45%, #fbbf24 100%);
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.35);
+  transition: width var(--motion-slow) var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .furnace-bar-fill {
+    background-size: 200% 100%;
+    animation: bar-ember 4s ease-in-out infinite;
+  }
+}
+
+.progress-bar,
+.launch-preview-progress-fill {
+  transition: width var(--motion-slow) var(--ease-spring);
+}
+
+/* ── Logo — subtle reflection only ── */
+.logo-glow {
+  filter: drop-shadow(0 2px 8px rgba(249, 115, 22, 0.35));
+}
+
+/* ── Floating backdrop embers ── */
+.furnace-ember-float {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.7);
+  box-shadow: 0 0 4px rgba(249, 115, 22, 0.4);
+  animation: ember-rise var(--ease-spring) infinite;
+  opacity: 0;
+}
+
+@keyframes smoke-drift {
+  0% { transform: translateX(0) translateY(0); opacity: 0.55; }
+  100% { transform: translateX(2%) translateY(-1.5%); opacity: 0.75; }
+}
+
+@keyframes heat-haze {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 0.45; filter: blur(28px); }
+  50% { transform: scale(1.03) translateY(-1%); opacity: 0.6; filter: blur(32px); }
+}
+
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+  8% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) translateX(12px) scale(0.4);
+  }
+}
+
+@keyframes bar-ember {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.launch-continue-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+    0 4px 20px rgba(0, 0, 0, 0.45),
+    0 2px 12px rgba(249, 115, 22, 0.1);
+  transition: var(--transition-interactive);
+}
+
+.launch-continue-btn:hover {
+  transform: translateY(-2px);
+}
+
+.site-footer {
+  border-top: 1px solid rgba(249, 115, 22, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 150, 0.03);
+}

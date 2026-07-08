@@ -1,0 +1,131 @@
+/* Handcrafted tone — less template, more product */
+
+/* Navigation & chrome */
+.nav-bracket,
+.mobile-nav-item,
+.mobile-menu .nav-bracket {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+.search-input::placeholder {
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.wallet-avatar {
+  background: conic-gradient(from 200deg, #451a03, #9a3412, #f97316, #fbbf24, #7c2d12, #451a03);
+}
+
+@media (min-width: 768px) {
+  .site-header .chain-pill {
+    display: none;
+  }
+}
+
+.site-header .lang-pill {
+  display: none;
+}
+
+/* Headlines — hierarchy over shouting */
+.forge-hero-title,
+.pulse-hero-mock-title,
+.hero-title {
+  text-transform: none;
+  letter-spacing: -0.03em;
+}
+
+.forge-hero-badge {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.featured-title,
+.home-section-title,
+.section-title,
+.live-forge-title,
+.launch-preview-title,
+.pulse-activity-label {
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+.launch-section-title,
+.launch-section-title-mock,
+.launch-stepper-label {
+  text-transform: none;
+  letter-spacing: 0.03em;
+}
+
+.launch-preview-stat-label,
+.launch-preview-foot-label,
+.launch-preview-progress-label,
+.launch-preview-mode-btn {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.pulse-column-head h2,
+.pulse-stat-label {
+  text-transform: none;
+  letter-spacing: 0.05em;
+}
+
+/* Docs cards — category, not numbered template */
+.docs-card-icon {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+/* Quieter preview strip */
+.preview-banner {
+  background: rgba(8, 5, 4, 0.85);
+  border-color: rgba(249, 115, 22, 0.14);
+}
+
+.preview-banner-badge {
+  text-transform: none;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.sample-tag {
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  font-size: 9px;
+}
+
+.pulse-stats-sample {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.platform-stats-preview {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.launch-form-title,
+.launch-preview-title {
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+.mobile-menu .btn-forge-primary,
+.empty-launches .btn-forge-primary {
+  display: inline-flex;
+  width: auto;
+}
