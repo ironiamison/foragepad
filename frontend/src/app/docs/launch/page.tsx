@@ -1,5 +1,4 @@
 import { DocsLayout } from "@/components/DocsLayout";
-import { PLATFORM_BURN_LABEL, PLATFORM_FEE_LABEL, PLATFORM_TREASURY_LABEL } from "@/lib/chain";
 
 export const metadata = { title: "Launch a Token — The Furnace Docs" };
 
@@ -26,9 +25,8 @@ export default function LaunchDocsPage() {
         <li><strong>Fee sharing</strong> — route creator fees to one or more wallets, or to verified social handles (Twitter/GitHub/etc.) that link a wallet via signature, split on-chain by a fee splitter</li>
       </ul>
       <p>
-        A fixed <strong>{PLATFORM_FEE_LABEL} protocol fee</strong> on all trades splits between{" "}
-        <strong>{PLATFORM_TREASURY_LABEL} treasury</strong> and <strong>{PLATFORM_BURN_LABEL} Buyback Vault</strong>{" "}
-        to market-buy and burn <strong>$FURNACE</strong>.
+        A fixed protocol fee applies on all trades. <strong>50% of fees Foragepad receives</strong> go to the Buyback
+        Vault to market-buy and permanently burn <strong>$FURNACE</strong>; the rest funds the platform.
       </p>
 
       <h2>Step 3 — Token Profile</h2>

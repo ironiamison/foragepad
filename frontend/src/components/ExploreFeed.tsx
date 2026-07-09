@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ExploreToolbar, ExploreSortMode } from "@/components/ExploreToolbar";
 import { PreviewBanner, EmptyLaunches } from "@/components/PreviewBanner";
@@ -15,6 +16,8 @@ import { shortAddress, timeAgo } from "@/lib/format";
 import { ethToUsd, formatUsd, launchMcapUsd, launchLiquidityUsd } from "@/lib/market";
 import { useEthUsd } from "@/hooks/useEthUsd";
 import { sortDemoLaunches, sortLaunches } from "@/lib/exploreSort";
+import { useCharityTokenSet } from "@/hooks/useCharityTokenSet";
+import { isCharityLaunch } from "@/lib/charity";
 
 const PROFILES = ["Memecoin", "Growth", "Bluechip", "Custom"];
 
@@ -46,6 +49,7 @@ function LiveExploreCard({
 }) {
   const meta = useMetadata(launch.metadataUri);
   const ethUsd = useEthUsd();
+  const charity = isCharityLaunch(meta);
   const imageSrc = useResolvedImage(meta?.image ? ipfsToHttp(meta.image) : null, launch.dex?.imageUrl);
   const isInstant = !!launch.isInstant;
   const graduated = !isInstant && (launch.graduated || launch.progressPct >= 100);
@@ -77,7 +81,8 @@ function LiveExploreCard({
           <div className="explore-card-title-row">
             <h3 className="explore-card-name">{launch.name}</h3>
             {graduated && <span className="explore-card-graduated">Graduated</span>}
-            {isInstant && <span className="explore-card-graduated">Live</span>}
+            {isInstant && !charity && <span className="explore-card-graduated">Live</span>}
+            {charity && <span className="explore-card-charity">Charity</span>}
           </div>
           <p className="explore-card-ticker">${launch.symbol}</p>
           {meta?.description && (
@@ -185,11 +190,18 @@ function DemoExploreCard({ demo }: { demo: DemoLaunch }) {
 }
 
 export function ExploreFeed() {
+  const searchParams = useSearchParams();
+  const initialProfile = searchParams.get("profile") === "Charity" ? "Charity" : "ALL";
   const [sort, setSort] = useState<ExploreSortMode>("trending");
-  const [profileFilter, setProfileFilter] = useState("ALL");
+  const [profileFilter, setProfileFilter] = useState(initialProfile);
   const { count, launches, isLoading } = useLaunches();
+  const charityTokens = useCharityTokenSet(launches);
   const prevOrderRef = useRef<string[]>([]);
   const [flashTokens, setFlashTokens] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (searchParams.get("profile") === "Charity") setProfileFilter("Charity");
+  }, [searchParams]);
 
   const preview = isPreviewMode(count);
 
@@ -201,11 +213,13 @@ export function ExploreFeed() {
   }, [profileFilter, sort]);
 
   const liveLaunches = useMemo(() => {
-    const list = launches.filter(
-      (l) => profileFilter === "ALL" || PROFILES[l.profile] === profileFilter,
-    );
+    const list = launches.filter((l) => {
+      if (profileFilter === "ALL") return true;
+      if (profileFilter === "Charity") return charityTokens.has(l.token.toLowerCase());
+      return PROFILES[l.profile] === profileFilter;
+    });
     return sortLaunches(list, sort);
-  }, [launches, profileFilter, sort]);
+  }, [launches, profileFilter, sort, charityTokens]);
 
   useEffect(() => {
     if (preview) return;

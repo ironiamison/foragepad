@@ -8,6 +8,7 @@ export const DOC_NAV: DocSection[] = [
   { id: "overview", title: "Overview", href: "/docs" },
   { id: "getting-started", title: "Getting Started", href: "/docs/getting-started" },
   { id: "launch", title: "Launch a Token", href: "/docs/launch" },
+  { id: "charity", title: "Charity Launches", href: "/docs/charity" },
   { id: "trading", title: "Trading & Curves", href: "/docs/trading" },
   { id: "fees", title: "Fees & Flywheel", href: "/docs/fees" },
   { id: "graduation", title: "Graduation", href: "/docs/graduation" },

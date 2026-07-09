@@ -243,7 +243,7 @@ export const FEATURED_DEMO: DemoLaunch[] = [
 
 export type ForgeEvent = {
   id: string;
-  kind: "launch" | "buy" | "graduate" | "burn" | "wallet";
+  kind: "launch" | "buy" | "sell" | "graduate" | "burn" | "wallet";
   title: string;
   detail: string;
   ago: string;

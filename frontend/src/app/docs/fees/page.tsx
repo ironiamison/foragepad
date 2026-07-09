@@ -1,5 +1,4 @@
 import { DocsLayout } from "@/components/DocsLayout";
-import { PLATFORM_BURN_LABEL, PLATFORM_FEE_LABEL, PLATFORM_TREASURY_LABEL } from "@/lib/chain";
 
 export const metadata = { title: "Fees & Flywheel — The Furnace Docs" };
 
@@ -8,9 +7,18 @@ export default function FeesDocsPage() {
     <DocsLayout title="Fees & Flywheel" description="Fee modes, platform burn, and the $FURNACE flywheel.">
       <h2>Platform fee (all trades)</h2>
       <p>
-        Every buy and sell on any Furnace curve pays a <strong>{PLATFORM_FEE_LABEL} protocol fee</strong>.{" "}
-        <strong>{PLATFORM_TREASURY_LABEL}</strong> routes to the treasury for platform revenue and{" "}
-        <strong>{PLATFORM_BURN_LABEL}</strong> routes to the Buyback Vault to market-buy and burn <strong>$FURNACE</strong>.
+        Every buy and sell on Foragepad pays a protocol fee on trades across bonding curves and instant Uniswap V3
+        pools.
+      </p>
+      <p className="docs-callout">
+        <strong>50% of fees Foragepad receives</strong> are allocated to the Buyback Vault to market-buy and
+        permanently burn <strong>$FURNACE</strong>. The remaining 50% funds platform operations, infrastructure, and
+        growth.
+      </p>
+      <p className="text-sm text-[var(--text-muted)]">
+        Fees accumulate in the vault automatically. Anyone can trigger a buyback on the{" "}
+        <a href="/burn">Burn page</a>, and the hourly flywheel cron collects LP fees and executes burns when ETH is
+        available.
       </p>
 
       <h2>Custom fee distribution</h2>
@@ -99,7 +107,8 @@ export default function FeesDocsPage() {
 
       <h2>The flywheel</h2>
       <p className="docs-callout">
-        More launches → more volume → more $FURNACE bought and burned → scarcer $FURNACE supply over time.
+        More launches → more volume → more protocol fees → <strong>50% buys and burns $FURNACE</strong> → scarcer
+        $FURNACE supply over time.
       </p>
     </DocsLayout>
   );

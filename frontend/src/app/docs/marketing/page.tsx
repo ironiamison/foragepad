@@ -1,5 +1,5 @@
 import { DocsLayout } from "@/components/DocsLayout";
-import { PLATFORM_FEE_LABEL, PLATFORM_TREASURY_LABEL, PLATFORM_BURN_LABEL } from "@/lib/chain";
+import { PLATFORM_FEE_LABEL } from "@/lib/chain";
 
 export const metadata = {
   title: "Marketing & Onboarding — The Furnace Docs",
@@ -218,7 +218,10 @@ export default function MarketingDocsPage() {
           <tr>
             <td>Protocol fee</td>
             <td>{PLATFORM_FEE_LABEL}</td>
-            <td>{PLATFORM_TREASURY_LABEL} to the treasury + {PLATFORM_BURN_LABEL} to buy back and burn $FURNACE</td>
+            <td>
+              <strong>50% of fees Foragepad receives</strong> buy back and burn $FURNACE via the Buyback Vault; the
+              remainder funds the platform
+            </td>
           </tr>
           <tr>
             <td>Creator pool</td>
@@ -319,7 +322,10 @@ export default function MarketingDocsPage() {
       <p>After graduation, no — the Uniswap liquidity is locked forever in a locker with no withdraw function, so it cannot be pulled by anyone (it stays locked but keeps earning fees). Before graduation, trading happens on the bonding curve, which no single party can drain. Always still do your own research on the people and narrative.</p>
 
       <h3>What is $FURNACE?</h3>
-      <p>The protocol token. A portion of every trade&apos;s platform fee ({PLATFORM_BURN_LABEL}) is used to buy back and burn $FURNACE, making it deflationary as volume grows.</p>
+      <p>
+        The protocol token for Foragepad. <strong>50% of fees Foragepad receives</strong> are used to buy back and burn
+        $FURNACE, making it deflationary as platform volume grows.
+      </p>
 
       <h3>Someone I don&apos;t know routed fees to my handle. How do I get them?</h3>
       <p>Go to <code>/claim</code>, log in with the matching account (GitHub today; X support rolling out), connect your own wallet, and click <strong>Claim to my wallet</strong>. Gas is sponsored, so you don&apos;t need to pre-fund anything.</p>

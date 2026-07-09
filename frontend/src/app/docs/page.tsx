@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { DocsLayout } from "@/components/DocsLayout";
-import { PLATFORM_BURN_LABEL, PLATFORM_FEE_LABEL, PLATFORM_TREASURY_LABEL } from "@/lib/chain";
 
 export const metadata = {
   title: "Docs — The Furnace",
@@ -15,8 +14,8 @@ export default function DocsOverviewPage() {
     >
       <p className="docs-lead">
         The Furnace is a bonding-curve launchpad on Robinhood Chain (4663). Launch for gas only,
-        trade on-chain curves, and graduate to Uniswap V3 — with a {PLATFORM_FEE_LABEL} protocol fee split between
-        <strong> {PLATFORM_TREASURY_LABEL} treasury</strong> and <strong>{PLATFORM_BURN_LABEL} $FURNACE burn</strong>.
+        trade on-chain curves, and graduate to Uniswap V3 — with protocol fees split so{" "}
+        <strong>50% of fees Foragepad receives buy back and burn $FURNACE</strong>.
       </p>
 
       <div className="docs-card-grid">
@@ -38,7 +37,7 @@ export default function DocsOverviewPage() {
         <Link href="/docs/fees" className="docs-card no-underline">
           <span className="docs-card-icon">Fees</span>
           <h3>Fees & Burn</h3>
-          <p>Custom fee modes plus the {PLATFORM_FEE_LABEL} protocol fee split.</p>
+          <p>Custom fee modes plus the 50% $FURNACE buyback &amp; burn policy.</p>
         </Link>
         <Link href="/docs/graduation" className="docs-card no-underline">
           <span className="docs-card-icon">Grad</span>

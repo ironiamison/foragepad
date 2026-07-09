@@ -11,6 +11,19 @@ export type ExternalTokenLink = {
   href: string;
 };
 
+/**
+ * Entry point to DexScreener's "Update token info" flow for a pair. This is where
+ * a token owner (verifying with the deployer wallet) uploads the logo + socials.
+ * GMGN, basedbot, and DEXTools all mirror DexScreener's token profile, so setting
+ * the logo here is what makes the photo appear across every aggregator.
+ */
+export function dexScreenerProfileUrl(address: string, pool?: string): string {
+  const hasPool = !!pool && /^0x[0-9a-fA-F]{40}$/.test(pool);
+  return hasPool
+    ? `https://dexscreener.com/robinhood/${pool}`
+    : `https://dexscreener.com/robinhood/${address}`;
+}
+
 export function tokenExternalLinks(address: string, pool?: string): ExternalTokenLink[] {
   const hasPool = !!pool && /^0x[0-9a-fA-F]{40}$/.test(pool);
   return [

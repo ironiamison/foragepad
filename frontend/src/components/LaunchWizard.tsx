@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAccount, useWriteContract, useWaitForTransactionReceipt, usePublicClient } from "wagmi";
 import { decodeEventLog, parseEther } from "viem";
 import { CONTRACTS, WETH } from "@/lib/chain";
@@ -82,8 +82,14 @@ const PROFILE_CARDS: Record<TokenProfile, { blurb: string }> = {
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
+function shortFeeAddr(addr: string) {
+  if (!addr || addr.length < 10) return addr || "—";
+  return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
+}
+
 export default function LaunchWizard() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<LaunchFormState>(DEFAULT_FORM);
   const [launchError, setLaunchError] = useState<string | null>(null);
@@ -94,6 +100,37 @@ export default function LaunchWizard() {
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
 
   const patch = (p: Partial<LaunchFormState>) => setForm((f) => ({ ...f, ...p }));
+
+  const setCharityLaunch = (enabled: boolean) => {
+    if (enabled) {
+      patch({
+        isCharityLaunch: true,
+        feeDistribution: "Creator",
+        feeShare: [],
+        postGradFeeBps: 9000,
+      });
+      return;
+    }
+    patch({ isCharityLaunch: false });
+  };
+
+  useEffect(() => {
+    const charity = searchParams.get("charity") === "1";
+    const cause = searchParams.get("cause")?.trim();
+    const wallet = searchParams.get("wallet")?.trim();
+    const url = searchParams.get("url")?.trim();
+
+    if (!charity && !cause && !wallet && !url) return;
+
+    if (charity) setCharityLaunch(true);
+
+    const patchFields: Partial<LaunchFormState> = {};
+    if (cause) patchFields.charityName = cause;
+    if (url) patchFields.charityUrl = url;
+    if (wallet && isEthAddress(wallet)) patchFields.feeAddress = wallet;
+    if (Object.keys(patchFields).length > 0) patch(patchFields);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const selectProfile = (profile: TokenProfile) => {
     const d = PROFILE_DEFAULTS[profile];
@@ -123,7 +160,7 @@ export default function LaunchWizard() {
 
   async function resolveMetadataUri(): Promise<string> {
     const meta = buildMetadataJson(form);
-    if (!form.description && !form.imageUrl) return "";
+    if (!form.description && !form.imageUrl && !form.isCharityLaunch) return "";
 
     // A base64/inline image can't be stored on-chain (it would cost millions of
     // gas and revert). It MUST be pinned to IPFS. A hosted http(s)/ipfs image is
@@ -203,6 +240,9 @@ export default function LaunchWizard() {
       throw new Error("Set NEXT_PUBLIC_INSTANT_LAUNCHER_ADDRESS after deploying the launcher.");
     }
     if (!publicClient || !address) throw new Error("Connect your wallet to launch.");
+    if (form.isCharityLaunch && !isEthAddress(form.feeAddress)) {
+      throw new Error("Enter a valid charity wallet address.");
+    }
 
     const supplyTokens = supplyAmount(form.tokenSupply);
     const startMcapEth = form.startingMcap / ethUsd;
@@ -217,18 +257,24 @@ export default function LaunchWizard() {
       supplyTokens,
     });
 
+    // The token supply is baked into the fixed-supply token's constructor, so the
+    // init-code hash (and therefore the mined CREATE2 salt) must use the exact same
+    // value we pass to launch(). Compute it once and reuse it for both.
+    const supplyWei = supplyToWei(form.tokenSupply);
+
     const initCodeHash = (await publicClient.readContract({
       address: CONTRACTS.instantLauncher,
       abi: instantLauncherAbi,
       functionName: "initCodeHash",
-      args: [form.name, form.symbol, address],
+      args: [form.name, form.symbol, address, supplyWei],
     })) as `0x${string}`;
 
     const { salt } = mineToken0Salt(CONTRACTS.instantLauncher, initCodeHash, WETH);
 
-    const feeRecipient = isEthAddress(form.feeAddress)
-      ? (form.feeAddress as `0x${string}`)
-      : (ZERO_ADDRESS as `0x${string}`);
+    const feeRecipient =
+      form.isCharityLaunch || isEthAddress(form.feeAddress)
+        ? (form.feeAddress as `0x${string}`)
+        : (ZERO_ADDRESS as `0x${string}`);
     const devBuyWei = form.developerBuyEth > 0 ? parseEther(String(form.developerBuyEth)) : BigInt(0);
 
     writeContract({
@@ -240,7 +286,7 @@ export default function LaunchWizard() {
           name: form.name,
           symbol: form.symbol,
           metadataUri,
-          tokenSupply: supplyToWei(form.tokenSupply),
+          tokenSupply: supplyWei,
           salt,
           sqrtPriceX96,
           tickLower,
@@ -264,6 +310,10 @@ export default function LaunchWizard() {
       if (form.launchType === "instant") {
         await launchInstant(metadataUri);
         return;
+      }
+
+      if (form.isCharityLaunch && !isEthAddress(form.feeAddress)) {
+        throw new Error("Enter a valid charity wallet address.");
       }
 
       if (!CONTRACTS.factory) {
@@ -323,7 +373,7 @@ export default function LaunchWizard() {
             // Fire-and-forget: auto-verify the token's source on Blockscout so it
             // never gets flagged "unsafe / not open source" on GMGN, basedbot, etc.
             autoVerifyToken(token);
-            router.push(`/token/${token}`);
+            router.push(`/token/${token}?launched=1`);
           }
         } catch {
           /* skip */
@@ -374,11 +424,17 @@ export default function LaunchWizard() {
 
   const canContinue =
     step === 0
-      ? form.name.trim().length > 0 && form.symbol.trim().length > 0
+      ? form.name.trim().length > 0 &&
+        form.symbol.trim().length > 0 &&
+        (!form.isCharityLaunch ||
+          (form.charityName.trim().length > 0 && isEthAddress(form.feeAddress)))
       : step === 1
         ? feeShareTotalBps(form.feeShare) <= 10_000 &&
           feeShareComplete &&
-          (form.feeDistribution !== "Creator" || isEthAddress(form.feeAddress))
+          (form.feeDistribution !== "Creator" ||
+            isEthAddress(form.feeAddress) ||
+            form.isCharityLaunch) &&
+          (!form.isCharityLaunch || isEthAddress(form.feeAddress))
         : true;
 
   return (
@@ -415,7 +471,10 @@ export default function LaunchWizard() {
               <h1 className="launch-form-title">Forge your token</h1>
               <p className="launch-form-sub">
                 {step === 0 && "Give your token an identity — name, ticker, story, and art."}
-                {step === 1 && "Shape the economics, curve, and fee flywheel."}
+                {step === 1 &&
+                  (form.isCharityLaunch
+                    ? "Charity economics — fees route on-chain to your cause."
+                    : "Shape the economics, curve, and fee flywheel.")}
                 {step === 2 && "Review every parameter before it's cast on-chain."}
                 {step === 3 && "Deploy to Robinhood Chain. This is irreversible."}
               </p>
@@ -453,6 +512,85 @@ export default function LaunchWizard() {
                         </span>
                       </button>
                     </div>
+                  </SectionCard>
+
+                  <SectionCard
+                    title="Charity launch"
+                    hint="Route trading fees to a cause — fully on-chain and transparent."
+                  >
+                    <button
+                      type="button"
+                      className={`charity-launch-toggle${form.isCharityLaunch ? " charity-launch-toggle-active" : ""}`}
+                      onClick={() => setCharityLaunch(!form.isCharityLaunch)}
+                      aria-pressed={form.isCharityLaunch}
+                    >
+                      <span className="charity-launch-toggle-icon" aria-hidden>
+                        ♥
+                      </span>
+                      <span className="charity-launch-toggle-text">
+                        <span className="charity-launch-toggle-title">
+                          {form.isCharityLaunch ? "Charity launch enabled" : "Launch for a cause"}
+                        </span>
+                        <span className="charity-launch-toggle-desc">
+                          100% of creator trading fees go to a charity wallet you specify. Verifiable on Blockscout.
+                          Works on fair curve and instant pool launches.
+                        </span>
+                      </span>
+                    </button>
+
+                    {form.isCharityLaunch && (
+                      <div className="charity-launch-fields">
+                        <LaunchField label="Charity or cause name" hint="Required">
+                          <input
+                            value={form.charityName}
+                            onChange={(e) => patch({ charityName: e.target.value })}
+                            className="launch-input"
+                            placeholder="St. Jude Children's Research Hospital"
+                          />
+                        </LaunchField>
+                        <LaunchField label="Charity wallet" hint="Required · receives all creator fees">
+                          <input
+                            value={form.feeAddress}
+                            onChange={(e) => patch({ feeAddress: e.target.value.trim() })}
+                            className={`launch-input ${form.feeAddress && !isEthAddress(form.feeAddress) ? "launch-input-invalid" : ""}`}
+                            placeholder="0x… verified charity or org wallet"
+                          />
+                        </LaunchField>
+                        <LaunchField label="Charity website" hint="Optional">
+                          <input
+                            value={form.charityUrl}
+                            onChange={(e) => patch({ charityUrl: e.target.value.trim() })}
+                            className="launch-input"
+                            placeholder="https://…"
+                          />
+                        </LaunchField>
+                        <p className="launch-field-helper">
+                          90% of Uniswap LP fees and 100% of curve creator fees route to this wallet on-chain. The
+                          protocol&apos;s platform fee is separate and funds the $FURNACE flywheel.
+                        </p>
+                        {form.charityUrl && (
+                          <p className="launch-field-helper">
+                            {form.feeAddress ? (
+                              <>
+                                Confirm this wallet matches the address on their{" "}
+                                <a href={form.charityUrl} target="_blank" rel="noreferrer">
+                                  official crypto donation page ↗
+                                </a>
+                                .
+                              </>
+                            ) : (
+                              <>
+                                Many orgs use dynamic addresses via The Giving Block — copy the ETH wallet from their{" "}
+                                <a href={form.charityUrl} target="_blank" rel="noreferrer">
+                                  official crypto page ↗
+                                </a>{" "}
+                                before launching.
+                              </>
+                            )}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </SectionCard>
 
                   <SectionCard
@@ -640,7 +778,7 @@ export default function LaunchWizard() {
                       </div>
                     </div>
 
-                    {!stakingEnabled && (
+                    {!stakingEnabled && !form.isCharityLaunch && (
                       <>
                         <div className="launch-block">
                           <p className="launch-block-label">Fee distribution</p>
@@ -695,6 +833,17 @@ export default function LaunchWizard() {
                           </div>
                         )}
                       </>
+                    )}
+
+                    {form.isCharityLaunch && (
+                      <div className="charity-launch-locked">
+                        <p className="launch-block-label">Fee routing</p>
+                        <p className="charity-launch-locked-desc">
+                          Locked to <strong>Creator → {form.charityName || "charity wallet"}</strong>.{" "}
+                          {postGradCreatorShare}% of Uniswap LP fees + 100% of curve creator fees go to{" "}
+                          <span className="mono">{shortFeeAddr(form.feeAddress)}</span> on-chain.
+                        </p>
+                      </div>
                     )}
 
                     <Slider
@@ -753,6 +902,14 @@ export default function LaunchWizard() {
               {step === 2 && (
                 <SectionCard title="Review" hint="Confirm every value. Nothing here can change after you forge the token.">
                   <div className="launch-review-grid">
+                    <ReviewRow k="Launch type" v={form.launchType === "instant" ? "Instant DEX pool" : "Fair curve"} />
+                    {form.isCharityLaunch && (
+                      <>
+                        <ReviewRow k="Charity launch" v="Yes — fees → cause" />
+                        <ReviewRow k="Cause" v={form.charityName || "—"} />
+                        {form.charityUrl && <ReviewRow k="Charity site" v={form.charityUrl} />}
+                      </>
+                    )}
                     <ReviewRow k="Token" v={`${form.name || "—"} ($${form.symbol || "—"})`} />
                     <ReviewRow k="Profile" v={form.profile} />
                     <ReviewRow k="Token supply" v={supplyLabel(form.tokenSupply)} />

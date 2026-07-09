@@ -11,7 +11,7 @@ type Props = {
   live?: boolean;
 };
 
-const PROFILES = ["ALL", "Memecoin", "Growth", "Bluechip", "Custom"];
+const PROFILES = ["ALL", "Memecoin", "Growth", "Bluechip", "Custom", "Charity"];
 
 export function ExploreToolbar({
   sort,

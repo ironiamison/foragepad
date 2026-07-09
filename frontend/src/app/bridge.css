@@ -6,14 +6,15 @@
 
 .bridge-head {
   text-align: center;
-  max-width: 640px;
+  max-width: 44rem;
   margin: 0 auto 40px;
+  padding: 0 16px;
 }
 
 .bridge-eyebrow {
   display: inline-block;
-  font-size: 12px;
-  letter-spacing: 0.18em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ember);
   margin-bottom: 12px;
@@ -21,17 +22,29 @@
 
 .bridge-title {
   font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(28px, 5vw, 44px);
-  line-height: 1.05;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.6vw + 0.85rem, 2rem);
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  text-wrap: pretty;
+  margin: 0 auto;
+}
+
+.bridge-title-accent {
+  background: linear-gradient(135deg, #f5e6d0 0%, #fbbf24 42%, #f97316 78%, #c2410c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .bridge-sub {
-  margin-top: 14px;
+  margin: 18px auto 0;
+  max-width: 34rem;
   color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .bridge-grid {

@@ -34,6 +34,8 @@ type Props = {
   graduated?: boolean;
   socials?: Socials;
   feeRecipient?: string;
+  charityName?: string;
+  isCharity?: boolean;
   preview?: boolean;
 };
 
@@ -52,6 +54,8 @@ export function TokenPageHeader({
   graduated,
   socials,
   feeRecipient,
+  charityName,
+  isCharity,
   preview,
 }: Props) {
   const isEthAddress = token.startsWith("0x");
@@ -162,8 +166,13 @@ export function TokenPageHeader({
             )}
 
             <div className="token-page-tags">
-              {profile != null && <span className="tag">{PROFILES[profile] ?? "Custom"}</span>}
-              {feeDistribution != null && <span className="tag">{FEE_MODES[feeDistribution]}</span>}
+              {isCharity && (
+                <span className="tag tag-charity">{charityName ? `${charityName}` : "Charity launch"}</span>
+              )}
+              {profile != null && !isCharity && <span className="tag">{PROFILES[profile] ?? "Custom"}</span>}
+              {feeDistribution != null && (
+                <span className="tag">{isCharity ? "Fees → charity" : FEE_MODES[feeDistribution]}</span>
+              )}
             </div>
           </div>
         </div>

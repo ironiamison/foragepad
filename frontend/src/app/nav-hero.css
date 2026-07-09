@@ -146,6 +146,32 @@
   background: conic-gradient(from 200deg, #451a03, #c2410c, #f97316, #fbbf24, #9a3412, #451a03);
 }
 
+/* Header layout — prevent search / icon overlap on mid-width viewports */
+.site-header .header-right {
+  gap: 8px;
+}
+
+.site-header .header-search {
+  flex: 0 1 auto;
+}
+
+@media (min-width: 1280px) {
+  .site-header .header-search {
+    width: 280px;
+    max-width: 280px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .site-header .search-kbd {
+    display: none;
+  }
+
+  .site-header .search-input {
+    padding-right: 0;
+  }
+}
+
 .mobile-menu {
   background: rgba(6, 4, 3, 0.97);
   border-top: 1px solid rgba(249, 115, 22, 0.1);

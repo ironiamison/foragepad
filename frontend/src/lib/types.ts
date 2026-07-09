@@ -45,6 +45,10 @@ export interface LaunchFormState {
   feeShare: FeeShareRecipient[];
   /** Cap per-wallet buys during the opening window to block snipers. */
   antiSnipe: boolean;
+  /** When true, 100% of creator fees route to the charity wallet on-chain. */
+  isCharityLaunch: boolean;
+  charityName: string;
+  charityUrl: string;
 }
 
 export const PROFILE_DEFAULTS: Record<
@@ -107,6 +111,9 @@ export const DEFAULT_FORM: LaunchFormState = {
   developerBuyEth: 0,
   feeShare: [],
   antiSnipe: true,
+  isCharityLaunch: false,
+  charityName: "",
+  charityUrl: "",
 };
 
 export function supplyToWei(supply: TokenSupply): bigint {

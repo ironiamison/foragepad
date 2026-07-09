@@ -12,6 +12,7 @@ import "./explore-home.css";
 import "./token-page.css";
 import "./launch.css";
 import "./bridge.css";
+import "./charity.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });

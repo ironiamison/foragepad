@@ -8,8 +8,11 @@
 export const BLOCKSCOUT_API = "https://robinhoodchain.blockscout.com/api";
 export const BLOCKSCOUT_V2 = "https://robinhoodchain.blockscout.com/api/v2";
 
-// Must match how LaunchedToken was compiled + deployed (foundry.toml).
+// Must match how the tokens were compiled + deployed (foundry.toml).
 export const LAUNCHED_TOKEN_COMPILER = "v0.8.24+commit.e11b9ed9";
 export const LAUNCHED_TOKEN_CONTRACT = "src/LaunchedToken.sol:LaunchedToken";
+
+// Fixed-supply token used by the instant-pool launcher (no mint fn → not mintable).
+export const INSTANT_TOKEN_CONTRACT = "src/InstantToken.sol:InstantToken";
 
 export const ROBINHOOD_RPC = "https://rpc.mainnet.chain.robinhood.com";

@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/buyback/run",
+      "path": "/api/flywheel/run",
       "schedule": "0 * * * *"
     }
   ]

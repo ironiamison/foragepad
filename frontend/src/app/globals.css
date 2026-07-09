@@ -274,34 +274,44 @@ body {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
-  flex: 1;
+  flex-shrink: 1;
   min-width: 0;
-  justify-content: flex-end;
 }
 
 .search-bar {
-  flex: 1;
-  max-width: 300px;
+  position: relative;
+  flex: 0 1 260px;
+  width: 260px;
+  max-width: 260px;
   min-width: 0;
   height: 40px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 14px;
+  gap: 8px;
+  padding: 0 10px 0 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.search-icon {
+  flex-shrink: 0;
+  opacity: 0.45;
 }
 
 .search-input {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   font-size: 13px;
   color: var(--text);
+  padding-right: 28px;
 }
 
 .search-input::placeholder {
@@ -312,18 +322,29 @@ body {
 }
 
 .search-kbd {
-  font-size: 11px;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-shrink: 0;
+  font-size: 10px;
+  line-height: 1;
   color: var(--text-muted);
   border: 1px solid var(--border-light);
   border-radius: 4px;
-  padding: 2px 6px;
+  padding: 2px 5px;
   font-family: var(--mono);
+  pointer-events: none;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.header-icon-btn {
   flex-shrink: 0;
 }
 
@@ -344,6 +365,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   height: 40px;
   padding: 0 12px 0 8px;
   font-size: 12px;
@@ -370,6 +392,7 @@ body {
 .menu-btn {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1254,7 +1277,13 @@ textarea.input {
 
 .search-bar-mobile {
   width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
   margin-bottom: 8px;
+}
+
+.search-bar-mobile .search-input {
+  padding-right: 0;
 }
 
 .mobile-menu-search {
@@ -1927,6 +1956,7 @@ textarea.input {
 .icon-btn {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1935,6 +1965,7 @@ textarea.input {
   border-radius: 10px;
   color: var(--text-muted);
   cursor: pointer;
+  overflow: hidden;
 }
 
 .furnace-border {
@@ -2284,10 +2315,6 @@ textarea.input {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-
-.search-bar {
-  position: relative;
 }
 
 .search-hint {
@@ -2898,11 +2925,15 @@ textarea.input {
 }
 
 .rh-chain-pill {
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  height: 36px;
+  padding: 0 10px;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--text-secondary);
   background: var(--surface);
   border: 1px solid var(--border);

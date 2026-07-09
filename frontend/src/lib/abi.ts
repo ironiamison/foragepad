@@ -252,6 +252,20 @@ export const curveAbi = [
   },
   {
     type: "function",
+    name: "feeDistribution",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint8" }],
+  },
+  {
+    type: "function",
+    name: "postGradCreatorShareBps",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint16" }],
+  },
+  {
+    type: "function",
     name: "creatorFeesAccrued",
     stateMutability: "view",
     inputs: [],
@@ -366,6 +380,17 @@ export const erc20Abi = [
   },
 ] as const;
 
+export const wethAbi = [
+  ...erc20Abi,
+  {
+    type: "function",
+    name: "deposit",
+    stateMutability: "payable",
+    inputs: [],
+    outputs: [],
+  },
+] as const;
+
 export const poolAbi = [
   {
     type: "function",
@@ -380,6 +405,19 @@ export const poolAbi = [
       { name: "observationCardinalityNext", type: "uint16" },
       { name: "feeProtocol", type: "uint8" },
       { name: "unlocked", type: "bool" },
+    ],
+  },
+  {
+    type: "event",
+    name: "Swap",
+    inputs: [
+      { name: "sender", type: "address", indexed: true },
+      { name: "recipient", type: "address", indexed: true },
+      { name: "amount0", type: "int256", indexed: false },
+      { name: "amount1", type: "int256", indexed: false },
+      { name: "sqrtPriceX96", type: "uint160", indexed: false },
+      { name: "liquidity", type: "uint128", indexed: false },
+      { name: "tick", type: "int24", indexed: false },
     ],
   },
 ] as const;
@@ -473,11 +511,12 @@ export const instantLauncherAbi = [
   {
     type: "function",
     name: "initCodeHash",
-    stateMutability: "view",
+    stateMutability: "pure",
     inputs: [
       { name: "name_", type: "string" },
       { name: "symbol_", type: "string" },
       { name: "creator_", type: "address" },
+      { name: "supply_", type: "uint256" },
     ],
     outputs: [{ type: "bytes32" }],
   },
@@ -531,5 +570,46 @@ export const instantLauncherAbi = [
       { name: "amount0", type: "uint256" },
       { name: "amount1", type: "uint256" },
     ],
+  },
+] as const;
+
+export const swapRouterAbi = [
+  {
+    type: "function",
+    name: "exactInputSingle",
+    stateMutability: "payable",
+    inputs: [
+      {
+        name: "params",
+        type: "tuple",
+        components: [
+          { name: "tokenIn", type: "address" },
+          { name: "tokenOut", type: "address" },
+          { name: "fee", type: "uint24" },
+          { name: "recipient", type: "address" },
+          { name: "amountIn", type: "uint256" },
+          { name: "amountOutMinimum", type: "uint256" },
+          { name: "sqrtPriceLimitX96", type: "uint160" },
+        ],
+      },
+    ],
+    outputs: [{ name: "amountOut", type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "multicall",
+    stateMutability: "payable",
+    inputs: [{ name: "data", type: "bytes[]" }],
+    outputs: [{ name: "results", type: "bytes[]" }],
+  },
+  {
+    type: "function",
+    name: "unwrapWETH9",
+    stateMutability: "payable",
+    inputs: [
+      { name: "amountMinimum", type: "uint256" },
+      { name: "recipient", type: "address" },
+    ],
+    outputs: [],
   },
 ] as const;

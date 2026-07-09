@@ -48,8 +48,8 @@ export function TokenSearch({ mobile = false }: { mobile?: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className={`search-bar ${mobile ? "search-bar-mobile flex" : "hidden md:flex"}`}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 opacity-40">
+    <form onSubmit={onSubmit} className={`search-bar ${mobile ? "search-bar-mobile flex" : "header-search hidden lg:flex"}`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="search-icon shrink-0" aria-hidden>
         <circle cx="11" cy="11" r="8" />
         <path d="M21 21l-4.35-4.35" />
       </svg>
@@ -60,10 +60,10 @@ export function TokenSearch({ mobile = false }: { mobile?: boolean }) {
           setQ(e.target.value);
           if (hint) setHint("");
         }}
-        placeholder="Search by name, ticker, or address"
+        placeholder={mobile ? "Search tokens…" : "Search name, ticker, or 0x…"}
         className="search-input"
       />
-      <kbd className="search-kbd">/</kbd>
+      {!mobile && <kbd className="search-kbd">/</kbd>}
       {hint && <span className="search-hint">{hint}</span>}
     </form>
   );

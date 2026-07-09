@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { PageShell } from "@/components/PageShell";
 import { HeroSection } from "@/components/HeroSection";
@@ -31,7 +32,9 @@ export default function HomePage() {
 
         <section id="all-launches" className="home-explore mt-14">
           <h2 className="home-section-title">All launches</h2>
-          <ExploreFeed />
+          <Suspense fallback={<p className="text-muted text-sm">Loading launches…</p>}>
+            <ExploreFeed />
+          </Suspense>
         </section>
       </main>
 

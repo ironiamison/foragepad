@@ -172,10 +172,12 @@ export default function BridgePage() {
         <header className="bridge-head">
           <span className="bridge-eyebrow">Bridge</span>
           <h1 className="bridge-title">
-            Move ETH in and out of <span className="fire-text">Robinhood Chain</span>
+            Move ETH in and out of
+            <br />
+            <span className="bridge-title-accent">Robinhood Chain</span>
           </h1>
           <p className="bridge-sub">
-            ETH is the gas and trading currency for every token on Furnace. Bridge it right here — sign once in your
+            ETH is the gas and trading currency for every token on Foragepad. Bridge it right here — sign once in your
             wallet and it lands in seconds. You keep custody the whole time.
           </p>
         </header>
@@ -379,7 +381,7 @@ export default function BridgePage() {
           <li>
             <span className="bridge-step-num">3</span>
             <div>
-              <p className="bridge-step-title">Trade on Furnace</p>
+              <p className="bridge-step-title">Trade on Foragepad</p>
               <p className="bridge-step-desc">Your ETH arrives on Robinhood Chain, ready to buy or launch.</p>
             </div>
           </li>
@@ -387,7 +389,7 @@ export default function BridgePage() {
 
         <p className="bridge-footnote">
           Bridging is routed by <a href="https://relay.link" target="_blank" rel="noreferrer">Relay</a> —
-          non-custodial, no account, a few cents per transfer. Furnace never holds your funds.
+          non-custodial, no account, a few cents per transfer. Foragepad never holds your funds.
         </p>
       </main>
       <SiteFooter />

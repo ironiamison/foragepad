@@ -256,6 +256,296 @@
   border-radius: var(--radius-lg);
 }
 
+.logo-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.09), rgba(249, 115, 22, 0.02));
+}
+
+.logo-callout-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 240px;
+  flex: 1;
+}
+
+.logo-callout-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: rgb(249, 168, 100);
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+}
+
+.logo-callout-title {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.logo-callout-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.logo-callout-cta {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.logo-callout-prominent {
+  flex-direction: column;
+  align-items: stretch;
+  border-width: 1px;
+  border-color: rgba(249, 115, 22, 0.45);
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.08), 0 12px 32px rgba(249, 115, 22, 0.08);
+}
+
+.logo-callout-prominent .logo-callout-body {
+  width: 100%;
+}
+
+.logo-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.logo-callout-prominent .logo-callout-cta {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* Post-launch DexScreener modal */
+.post-launch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+}
+
+.post-launch-card {
+  width: min(480px, 100%);
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  padding: 24px 22px;
+  background: linear-gradient(165deg, rgba(16, 11, 9, 0.98), rgba(8, 5, 4, 0.99));
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+.post-launch-card-success {
+  text-align: center;
+}
+
+.post-launch-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(249, 168, 100);
+}
+
+.post-launch-title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.post-launch-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.post-launch-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+}
+
+.post-launch-preview-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.post-launch-preview-label {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.post-launch-steps {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.post-launch-steps li + li {
+  margin-top: 6px;
+}
+
+.post-launch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post-launch-primary,
+.post-launch-secondary {
+  width: 100%;
+  justify-content: center;
+}
+
+.post-launch-error {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #f87171;
+}
+
+.post-launch-foot {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.post-launch-dismiss {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.post-launch-dismiss:hover {
+  color: var(--text-secondary);
+}
+
+.lp-fees-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(249, 115, 22, 0.1) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(24, 17, 12, 0.88) 0%, rgba(9, 6, 4, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.lp-fees-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.lp-fees-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: rgb(251, 146, 60);
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+}
+
+.lp-fees-head-text {
+  min-width: 0;
+}
+
+.lp-fees-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.lp-fees-badge {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(251, 146, 60);
+}
+
+.lp-fees-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.lp-fees-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 18px;
+}
+
+.lp-fees-btn {
+  min-width: 160px;
+  font-weight: 600;
+}
+
+.lp-fees-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  max-width: 220px;
+}
+
+.lp-fees-success {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ember);
+}
+
 .token-chart-embed {
   position: relative;
   width: 100%;
@@ -649,4 +939,172 @@
   line-height: 1.5;
   text-align: center;
   color: var(--text-muted);
+}
+
+/* Pump.fun-style trade panel */
+.token-trade-panel-pump {
+  padding: 16px;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.token-trade-tabs-pump {
+  margin-bottom: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.token-trade-tab-buy.token-trade-tab-active {
+  color: #fff;
+  background: #22c55e;
+}
+
+.token-trade-tab-sell.token-trade-tab-active {
+  color: #fff;
+  background: #ef4444;
+}
+
+.token-trade-amount-wrap {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 18px 16px 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.token-trade-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.token-trade-amount-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.token-trade-amount-input::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.token-trade-unit-toggle,
+.token-trade-unit-label {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.token-trade-unit-toggle {
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.token-trade-quick-pump {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.token-trade-quick-btn-pump {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+}
+
+.token-trade-quick-btn-pump:hover {
+  color: var(--text);
+  background: transparent;
+  border: none;
+}
+
+.token-trade-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.token-trade-balance-usd {
+  color: var(--text-muted);
+}
+
+.token-trade-balance-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.token-trade-max-btn,
+.token-trade-settings-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.token-trade-settings-btn {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.token-trade-slippage-pop {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+}
+
+.token-trade-quote-pump {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 12px;
+}
+
+.token-trade-submit-buy {
+  color: #fff;
+  background: #22c55e;
+  border: none;
+}
+
+.token-trade-submit-buy:hover:not(:disabled) {
+  background: #16a34a;
+}
+
+.token-trade-submit-sell {
+  color: #fff;
+  background: #ef4444;
+  border: none;
+}
+
+.token-trade-submit-sell:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.token-trade-submit-idle {
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(34, 197, 94, 0.35);
+  border: none;
+  cursor: not-allowed;
 }

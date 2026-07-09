@@ -30,6 +30,8 @@ export const CONTRACTS = {
 };
 
 export const WETH = "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73" as const;
+export const SWAP_ROUTER = "0xCaf681a66D020601342297493863E78C959E5cb2" as const;
+export const POOL_FEE = 10_000;
 
 /** Protocol fee on every curve trade (bps → display % = bps / 100) */
 export const PLATFORM_FEE_BPS = 50;

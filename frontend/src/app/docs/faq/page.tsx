@@ -11,7 +11,9 @@ export default function FaqDocsPage() {
 
       <h2>What is $FURNACE?</h2>
       <p>
-        $FURNACE is the protocol token. A portion of every trade&apos;s platform fee is routed to the Buyback Vault, which market-buys and burns $FURNACE — making it deflationary as volume grows.
+        $FURNACE is the protocol token for Foragepad. <strong>50% of fees Foragepad receives</strong> are routed to
+        the Buyback Vault, which market-buys and permanently burns $FURNACE — making supply deflationary as platform
+        volume grows.
       </p>
 
       <h2>Can I launch without deploying contracts?</h2>

@@ -8,6 +8,9 @@ import { useReadContract } from "wagmi";
 import { DEMO_FORGE_EVENTS, type ForgeEvent } from "@/lib/demo";
 import { isPreviewMode } from "@/lib/appMode";
 import { useLaunches } from "@/hooks/useLaunches";
+import { useRecentTrades } from "@/hooks/useRecentTrades";
+import { useEthUsd } from "@/hooks/useEthUsd";
+import { ethToUsd, formatUsd } from "@/lib/market";
 import { timeAgo, shortAddress, formatEth } from "@/lib/format";
 import { CONTRACTS } from "@/lib/chain";
 import { vaultAbi } from "@/lib/abi";
@@ -27,11 +30,20 @@ function EventIcon({ kind }: { kind: ForgeEvent["kind"] }) {
   }
   if (kind === "buy") {
     return (
-      <span className={cls} aria-hidden>
+      <span className={cls} aria-hidden style={{ color: "#34d399" }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="9" cy="20" r="1" />
-          <circle cx="17" cy="20" r="1" />
-          <path d="M2 2h2l2.4 12h11.2l2.4-8H6" />
+          <path d="M12 19V5" />
+          <path d="M5 12l7-7 7 7" />
+        </svg>
+      </span>
+    );
+  }
+  if (kind === "sell") {
+    return (
+      <span className={cls} aria-hidden style={{ color: "#f87171" }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M12 5v14" />
+          <path d="M19 12l-7 7-7-7" />
         </svg>
       </span>
     );
@@ -61,6 +73,8 @@ export function LiveForgePanel() {
   const { count, launches } = useLaunches();
   const preview = isPreviewMode(count);
   const { address, isConnected } = useAccount();
+  const ethUsd = useEthUsd();
+  const trades = useRecentTrades(launches);
 
   const { data: burnedWei } = useReadContract({
     address: CONTRACTS.vault,
@@ -71,62 +85,81 @@ export function LiveForgePanel() {
   });
 
   const liveEvents = useMemo((): ForgeEvent[] => {
-    const events: ForgeEvent[] = [];
-    launches.slice(0, 3).forEach((l, i) => {
-      events.push({
+    // Unified timeline: launches, graduations, and every real swap, sorted by time.
+    const timeline: (ForgeEvent & { _ts: number })[] = [];
+
+    launches.forEach((l) => {
+      const created = Number(l.createdAt);
+      timeline.push({
         id: `launch-${l.token}`,
         kind: "launch",
         title: "New Launch",
         detail: `$${l.symbol}`,
         ago: timeAgo(l.createdAt),
+        _ts: created,
       });
       if (l.isInstant) {
-        events.push({
+        timeline.push({
           id: `live-${l.token}`,
           kind: "graduate",
           title: "Live on Uniswap V3",
           detail: `$${l.symbol}`,
           ago: timeAgo(l.createdAt),
+          _ts: created + 1,
         });
       } else if (l.graduated) {
-        events.push({
+        timeline.push({
           id: `grad-${l.token}`,
           kind: "graduate",
           title: "Token Graduated",
           detail: `$${l.symbol}`,
           ago: timeAgo(l.createdAt),
-        });
-      }
-      if (i === 0 && l.mcapEth > 0) {
-        events.push({
-          id: `buy-${l.token}`,
-          kind: "buy",
-          title: l.isInstant ? "Trading live" : "Curve Activity",
-          detail: `$${l.symbol} · ${formatEth(l.reserveEth)} ETH`,
-          ago: timeAgo(l.createdAt),
+          _ts: created + 1,
         });
       }
     });
+
+    trades.forEach((t) => {
+      const usd = ethUsd > 0 ? formatUsd(ethToUsd(t.eth, ethUsd)) : `${formatEth(t.eth)} ETH`;
+      timeline.push({
+        id: `trade-${t.id}`,
+        kind: t.side,
+        title: t.side === "buy" ? "Buy" : "Sell",
+        detail: `$${t.symbol} · ${usd}`,
+        ago: timeAgo(t.ts),
+        _ts: t.ts,
+      });
+    });
+
     if (burnedWei != null && Number(burnedWei) > 0) {
-      events.push({
+      timeline.push({
         id: "burn",
         kind: "burn",
         title: "FURNACE Burn",
         detail: `${Number(formatEther(burnedWei)).toLocaleString(undefined, { maximumFractionDigits: 0 })} $FURNACE`,
         ago: "live",
+        _ts: Math.floor(Date.now() / 1000),
       });
     }
     if (isConnected && address) {
-      events.push({
+      timeline.push({
         id: "wallet",
         kind: "wallet",
         title: "Wallet Connected",
         detail: shortAddress(address),
         ago: "now",
+        _ts: Math.floor(Date.now() / 1000) + 1,
       });
     }
-    return events.slice(0, 5);
-  }, [launches, burnedWei, isConnected, address]);
+
+    return timeline
+      .sort((a, b) => b._ts - a._ts)
+      .slice(0, 7)
+      .map(({ _ts, ...e }) => {
+        void _ts;
+        return e;
+      });
+  }, [launches, trades, ethUsd, burnedWei, isConnected, address]);
 
   const events = preview
     ? DEMO_FORGE_EVENTS

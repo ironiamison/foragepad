@@ -50,6 +50,12 @@ export function ethToUsd(eth: number, price: number = liveEthUsd): number {
   return eth * price;
 }
 
+/** Convert USD → ETH for trade inputs. */
+export function usdToEth(usd: number, price: number = liveEthUsd): number {
+  if (!Number.isFinite(usd) || usd <= 0 || !Number.isFinite(price) || price <= 0) return 0;
+  return usd / price;
+}
+
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "$0";
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;

@@ -10,6 +10,7 @@ import { Logo } from "@/components/Logo";
 const NAV = [
   { href: "/", label: "Explore" },
   { href: "/launch", label: "Launch" },
+  { href: "/charity", label: "Impact" },
   { href: "/bridge", label: "Bridge" },
   { href: "/burn", label: "Burn" },
   { href: "/pulse", label: "Pulse" },
@@ -75,22 +76,21 @@ export function Header() {
               href="https://x.com/Foragepad"
               target="_blank"
               rel="noreferrer"
-              className="icon-btn hidden md:flex"
+              className="icon-btn header-icon-btn hidden xl:flex"
               aria-label="Foragepad on X"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
               </svg>
             </a>
-            <button type="button" className="icon-btn hidden md:flex" onClick={copySiteLink} aria-label="Copy link">
+            <button type="button" className="icon-btn header-icon-btn hidden xl:flex" onClick={copySiteLink} aria-label="Copy link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
               <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
             </svg>
           </button>
 
-          <span className="lang-pill hidden sm:inline-flex">EN</span>
-          <span className="rh-chain-pill hidden md:inline-flex">
+          <span className="rh-chain-pill hidden xl:inline-flex">
             <span className="rh-chain-leaf" aria-hidden />
             Robinhood Chain
           </span>

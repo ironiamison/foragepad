@@ -1,3 +1,5 @@
+export const CHARITY_LAUNCH_PURPOSE = "charity" as const;
+
 export type TokenMetadata = {
   name?: string;
   description?: string;
@@ -10,6 +12,10 @@ export type TokenMetadata = {
   gitbook?: string;
   website?: string;
   feeRecipient?: string;
+  /** "charity" when launched via the charity preset — stored in IPFS/on-chain metadata. */
+  launchPurpose?: string;
+  charityName?: string;
+  charityUrl?: string;
   feeShare?: Array<{
     provider: string;
     username: string;
@@ -61,6 +67,9 @@ export function buildMetadataJson(form: {
   website: string;
   feeAddress?: string;
   feeShare?: FeeShareRecipient[];
+  isCharityLaunch?: boolean;
+  charityName?: string;
+  charityUrl?: string;
 }): Record<string, unknown> {
   const meta: Record<string, unknown> = {
     name: form.name,
@@ -75,6 +84,11 @@ export function buildMetadataJson(form: {
   if (form.gitbook) meta.gitbook = form.gitbook;
   if (form.website) meta.website = form.website;
   if (form.feeAddress) meta.feeRecipient = form.feeAddress.trim();
+  if (form.isCharityLaunch) {
+    meta.launchPurpose = CHARITY_LAUNCH_PURPOSE;
+    if (form.charityName?.trim()) meta.charityName = form.charityName.trim();
+    if (form.charityUrl?.trim()) meta.charityUrl = form.charityUrl.trim();
+  }
 
   const recipients = form.feeShare?.filter((r) => r.username.trim() && r.bps > 0) ?? [];
   if (recipients.length > 0 && feeShareTotalBps(recipients) <= 10_000) {
