@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient, http, encodeAbiParameters, parseAbiParameters } from "viem";
 import launchedTokenInput from "@/lib/launchedTokenStandardInput.json";
 import instantTokenInput from "@/lib/instantTokenStandardInput.json";
+import { rateLimit } from "@/lib/rateLimit";
 import {
   BLOCKSCOUT_API,
   BLOCKSCOUT_V2,
@@ -42,6 +43,9 @@ async function alreadyVerified(token: string): Promise<boolean> {
  * on-chain deployment. Idempotent — skips if the address is already verified.
  */
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, { key: "verify", limit: 40, windowMs: 60_000 });
+  if (limited) return limited;
+
   let token = "";
   try {
     const body = await req.json();

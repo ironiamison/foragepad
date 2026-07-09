@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { encodeFunctionData, isAddress, parseEther } from "viem";
 import { factoryAbi } from "@/lib/abi";
 import { CONTRACTS } from "@/lib/chain";
+import { rateLimit } from "@/lib/rateLimit";
 import { supplyToWei, profileToEnum, feeDistributionToEnum, TokenProfile, FeeDistribution } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -103,6 +104,9 @@ async function pinMetadata(meta: Record<string, unknown>): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, { key: "launch-prepare", limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
+
   if (!FACTORY) {
     return NextResponse.json(
       { error: "Factory not configured on this deployment (NEXT_PUBLIC_FACTORY_ADDRESS)." },
@@ -120,6 +124,8 @@ export async function POST(req: NextRequest) {
   const name = (body.name ?? "").trim();
   const symbol = (body.symbol ?? "").trim().toUpperCase();
   if (!name) return NextResponse.json({ error: "name is required." }, { status: 400 });
+  if (name.length > 30)
+    return NextResponse.json({ error: "name must be 30 characters or fewer." }, { status: 400 });
   if (!symbol) return NextResponse.json({ error: "symbol is required." }, { status: 400 });
   if (symbol.length > 10)
     return NextResponse.json({ error: "symbol must be 10 characters or fewer." }, { status: 400 });

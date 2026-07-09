@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
+
+const MAX_JSON_BYTES = 512 * 1024;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 // Turn Pinata's raw error body into a clean response. Auth/scope problems are a
 // key-configuration issue, so we return 503 and let the client degrade
@@ -36,6 +40,9 @@ function pinataError(status: number, raw: string): NextResponse {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, { key: "ipfs", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
+
   const jwt = process.env.PINATA_JWT;
   if (!jwt) {
     return NextResponse.json(
@@ -47,7 +54,16 @@ export async function POST(req: NextRequest) {
   const contentType = req.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {
-    const body = await req.json();
+    const raw = await req.text();
+    if (raw.length > MAX_JSON_BYTES) {
+      return NextResponse.json({ error: "Metadata payload too large." }, { status: 413 });
+    }
+    let body: Record<string, unknown>;
+    try {
+      body = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
     const res = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
       method: "POST",
       headers: {
@@ -72,6 +88,9 @@ export async function POST(req: NextRequest) {
   const file = formData.get("file");
   if (!(file instanceof Blob)) {
     return NextResponse.json({ error: "file required" }, { status: 400 });
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return NextResponse.json({ error: "Image must be 5 MB or smaller." }, { status: 413 });
   }
 
   const pinataForm = new FormData();

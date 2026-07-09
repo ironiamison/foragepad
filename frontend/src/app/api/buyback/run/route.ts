@@ -26,7 +26,7 @@ function vaultAddress(): `0x${string}` | undefined {
 
 function authorized(req: NextRequest): boolean {
   const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) return true; // no secret configured → open (dev)
+  if (!secret) return process.env.NODE_ENV !== "production";
   return req.headers.get("authorization") === `Bearer ${secret}`;
 }
 

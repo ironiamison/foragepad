@@ -921,6 +921,49 @@
   text-decoration: underline;
 }
 
+/* ── The Giving Block attribution ── */
+.impact-giving-block-footer {
+  margin: 0 auto 48px;
+  padding: 28px 24px;
+  max-width: 36rem;
+  text-align: center;
+  border-top: 1px solid var(--impact-border);
+}
+
+.impact-giving-block-powered {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--impact-muted);
+}
+
+.impact-giving-block-powered a {
+  color: var(--impact-warm);
+  text-decoration: none;
+}
+
+.impact-giving-block-powered a:hover {
+  color: var(--impact-ember);
+  text-decoration: underline;
+}
+
+.impact-giving-block-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.impact-giving-block-note a {
+  font-weight: 600;
+  color: var(--impact-ember);
+  text-decoration: none;
+}
+
+.impact-giving-block-note a:hover {
+  text-decoration: underline;
+}
+
 .impact-btn-sm {
   padding: 9px 16px;
   font-size: 12px;
@@ -1707,11 +1750,11 @@
 }
 
 .impact-select {
-  padding: 10px 14px;
+  padding: 10px 36px 10px 14px;
   font-size: 13px;
   font-weight: 600;
   color: var(--impact-warm);
-  background: var(--impact-surface);
+  background-color: var(--impact-surface);
   border: 1px solid var(--impact-border);
   border-radius: 10px;
   cursor: pointer;
@@ -2253,6 +2296,347 @@
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Verified cause picker (launch wizard) */
+.charity-cause-picker {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.charity-cause-picker-head {
+  display: grid;
+  gap: 4px;
+}
+
+.charity-cause-picker-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.charity-cause-picker-sub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.charity-cause-search {
+  margin-top: 2px;
+}
+
+.charity-cause-section {
+  display: grid;
+  gap: 8px;
+}
+
+.charity-cause-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+}
+
+.charity-cause-section-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+}
+
+.charity-cause-section-hint {
+  margin: -4px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.charity-cause-grid {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 540px) {
+  .charity-cause-grid-ready {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.charity-cause-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.charity-cause-option:hover {
+  border-color: rgba(249, 115, 22, 0.28);
+  background: rgba(249, 115, 22, 0.06);
+}
+
+.charity-cause-option-active {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.charity-cause-option-ready {
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+.charity-cause-option-logo-wrap {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.charity-cause-option-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.charity-cause-option-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.charity-cause-option-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.charity-cause-option-cat {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.charity-cause-option-badge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #042f1a;
+  background: #34d399;
+  border-radius: 999px;
+}
+
+.charity-cause-option-badge-muted {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.charity-cause-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 12px;
+}
+
+.charity-cause-picker-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 4px;
+}
+
+.charity-cause-custom-link,
+.charity-cause-browse-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.charity-cause-custom-link:hover,
+.charity-cause-browse-link:hover {
+  color: var(--accent);
+}
+
+.charity-cause-custom-fields {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.charity-cause-custom-fields-inner {
+  display: grid;
+  gap: 12px;
+}
+
+.charity-cause-selected {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.charity-cause-selected-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.charity-cause-selected-logo-wrap {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.charity-cause-selected-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.charity-cause-selected-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.charity-cause-selected-label {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+}
+
+.charity-cause-selected-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.charity-cause-selected-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.charity-cause-change-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.charity-cause-change-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.charity-cause-ready-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a7f3d0;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 10px;
+}
+
+.charity-cause-ready-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+}
+
+.charity-cause-ready-addr {
+  margin-left: auto;
+  font-size: 11px;
+  color: #6ee7b7;
+}
+
+.charity-cause-wallet-step {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(249, 115, 22, 0.06);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+}
+
+.charity-cause-wallet-step-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.charity-cause-wallet-step-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.charity-cause-wallet-step-desc a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .charity-launch-locked {

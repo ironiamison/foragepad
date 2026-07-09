@@ -33,9 +33,13 @@ import { buildMetadataJson } from "@/lib/metadata";
 import { explorerTx } from "@/lib/explorer";
 import { ethToUsd, formatUsd } from "@/lib/market";
 import { useEthUsd } from "@/hooks/useEthUsd";
+import { CharityCausePicker } from "@/components/CharityCausePicker";
+import { VERIFIED_CAUSES, type VerifiedCause } from "@/lib/verifiedCauses";
 
 const STEPS = ["Identity", "Economics", "Review", "Forge"] as const;
 const CONTINUE_LABEL = ["Continue to Economics", "Continue to Review", "Continue to Launch"] as const;
+const MAX_NAME_LEN = 30;
+const MAX_SYMBOL_LEN = 10;
 
 /**
  * Submits the freshly launched token for source verification on Blockscout.
@@ -43,8 +47,8 @@ const CONTINUE_LABEL = ["Continue to Economics", "Continue to Review", "Continue
  * indexed after deployment. Fully fire-and-forget — never blocks the UI.
  */
 function autoVerifyToken(token: string, attempt = 0): void {
-  const MAX_ATTEMPTS = 6;
-  const DELAY_MS = 8000;
+  const MAX_ATTEMPTS = 3;
+  const DELAY_MS = 12000;
   fetch("/api/verify", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -94,12 +98,33 @@ export default function LaunchWizard() {
   const [form, setForm] = useState<LaunchFormState>(DEFAULT_FORM);
   const [launchError, setLaunchError] = useState<string | null>(null);
   const [launching, setLaunching] = useState(false);
+  const [selectedCauseId, setSelectedCauseId] = useState<string | null>(null);
   const { isConnected, address } = useAccount();
   const publicClient = usePublicClient();
-  const { writeContract, data: txHash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
+  const { writeContract, data: txHash, isPending, error: writeError, isError: isWriteError } =
+    useWriteContract();
+  const {
+    isLoading: isConfirming,
+    isSuccess,
+    isError: isReceiptError,
+    error: receiptError,
+  } = useWaitForTransactionReceipt({ hash: txHash });
 
   const patch = (p: Partial<LaunchFormState>) => setForm((f) => ({ ...f, ...p }));
+
+  const applyVerifiedCause = (cause: VerifiedCause) => {
+    setSelectedCauseId(cause.id);
+    patch({
+      charityName: cause.name,
+      charityUrl: cause.cryptoDonationUrl,
+      feeAddress: cause.walletType === "static" && cause.wallet ? cause.wallet : "",
+    });
+  };
+
+  const clearVerifiedCause = () => {
+    setSelectedCauseId(null);
+    patch({ charityName: "", charityUrl: "", feeAddress: "" });
+  };
 
   const setCharityLaunch = (enabled: boolean) => {
     if (enabled) {
@@ -111,7 +136,8 @@ export default function LaunchWizard() {
       });
       return;
     }
-    patch({ isCharityLaunch: false });
+    setSelectedCauseId(null);
+    patch({ isCharityLaunch: false, charityName: "", charityUrl: "", feeAddress: "" });
   };
 
   useEffect(() => {
@@ -125,7 +151,19 @@ export default function LaunchWizard() {
     if (charity) setCharityLaunch(true);
 
     const patchFields: Partial<LaunchFormState> = {};
-    if (cause) patchFields.charityName = cause;
+    if (cause) {
+      patchFields.charityName = cause;
+      const match = VERIFIED_CAUSES.find(
+        (c) => c.name === cause || c.id === cause.toLowerCase().replace(/\s+/g, "-"),
+      );
+      if (match) {
+        setSelectedCauseId(match.id);
+        patchFields.charityUrl = match.cryptoDonationUrl;
+        if (match.walletType === "static" && match.wallet) {
+          patchFields.feeAddress = match.wallet;
+        }
+      }
+    }
     if (url) patchFields.charityUrl = url;
     if (wallet && isEthAddress(wallet)) patchFields.feeAddress = wallet;
     if (Object.keys(patchFields).length > 0) patch(patchFields);
@@ -165,11 +203,19 @@ export default function LaunchWizard() {
     // A base64/inline image can't be stored on-chain (it would cost millions of
     // gas and revert). It MUST be pinned to IPFS. A hosted http(s)/ipfs image is
     // tiny in the JSON, so the metadata can safely live on-chain keyless.
-    const inlineImage =
-      typeof meta.image === "string" && (meta.image as string).startsWith("data:");
-    const inlineBanner =
-      typeof meta.banner === "string" && (meta.banner as string).startsWith("data:");
+    const imageStr = typeof meta.image === "string" ? (meta.image as string) : "";
+    const bannerStr = typeof meta.banner === "string" ? (meta.banner as string) : "";
+    const inlineImage = imageStr.startsWith("data:");
+    const inlineBanner = bannerStr.startsWith("data:");
+    const blobImage = imageStr.startsWith("blob:");
+    const blobBanner = bannerStr.startsWith("blob:");
     const needsPin = inlineImage || inlineBanner;
+
+    if (blobImage || blobBanner) {
+      throw new Error(
+        "Your image is still uploading. Wait for the upload to finish, or paste a hosted image URL (https://…).",
+      );
+    }
 
     try {
       const res = await fetch("/api/ipfs", {
@@ -302,7 +348,18 @@ export default function LaunchWizard() {
   };
 
   const handleLaunch = async () => {
+    if (launching || isPending || isConfirming) return;
     setLaunchError(null);
+
+    if (form.name.trim().length > MAX_NAME_LEN) {
+      setLaunchError(`Token name must be ${MAX_NAME_LEN} characters or fewer (on-chain limit).`);
+      return;
+    }
+    if (form.symbol.trim().length > MAX_SYMBOL_LEN) {
+      setLaunchError(`Ticker must be ${MAX_SYMBOL_LEN} characters or fewer.`);
+      return;
+    }
+
     setLaunching(true);
     try {
       const metadataUri = await resolveMetadataUri();
@@ -323,10 +380,13 @@ export default function LaunchWizard() {
         throw new Error("Bonding curve fee is fixed at 1.50%.");
       }
       const { recipients, bps } = await resolveFeeRecipients();
+      const charityCurve =
+        form.isCharityLaunch && isEthAddress(form.feeAddress);
       const feeRecipient =
-        form.feeDistribution === "Creator" && isEthAddress(form.feeAddress)
+        charityCurve || (form.feeDistribution === "Creator" && isEthAddress(form.feeAddress))
           ? (form.feeAddress as `0x${string}`)
           : (ZERO_ADDRESS as `0x${string}`);
+      const feeDistribution = form.isCharityLaunch ? "Creator" : form.feeDistribution;
       writeContract({
         address: CONTRACTS.factory,
         abi: factoryAbi,
@@ -337,7 +397,7 @@ export default function LaunchWizard() {
             symbol: form.symbol,
             metadataUri,
             profile: profileToEnum(form.profile),
-            feeDistribution: feeDistributionToEnum(form.feeDistribution),
+            feeDistribution: feeDistributionToEnum(feeDistribution),
             bondingCurveFeeBps: form.bondingCurveFeeBps,
             postGradFeeBps: form.postGradFeeBps,
             tokenSupply: supplyToWei(form.tokenSupply),
@@ -359,28 +419,51 @@ export default function LaunchWizard() {
   };
 
   useEffect(() => {
+    if (isWriteError && writeError) {
+      const msg = writeError.message.split("\n")[0] ?? writeError.message;
+      setLaunchError(msg.includes("rejected") ? "Transaction rejected in wallet." : msg);
+    }
+  }, [isWriteError, writeError]);
+
+  useEffect(() => {
+    if (isReceiptError) {
+      setLaunchError("Transaction failed on-chain. Check the explorer link below for details.");
+    }
+  }, [isReceiptError, receiptError]);
+
+  useEffect(() => {
     if (!isSuccess || !txHash || !publicClient) return;
-    publicClient.getTransactionReceipt({ hash: txHash }).then((receipt) => {
-      for (const log of receipt.logs) {
-        try {
-          const decoded = decodeEventLog({
-            abi: form.launchType === "instant" ? instantLauncherAbi : factoryAbi,
-            data: log.data,
-            topics: log.topics,
-          });
-          if (decoded.eventName === "Launched" || decoded.eventName === "InstantLaunched") {
-            const token = (decoded.args as { token: `0x${string}` }).token;
-            // Fire-and-forget: auto-verify the token's source on Blockscout so it
-            // never gets flagged "unsafe / not open source" on GMGN, basedbot, etc.
-            autoVerifyToken(token);
-            router.push(`/token/${token}?launched=1`);
+    const launchType = form.launchType;
+    publicClient
+      .getTransactionReceipt({ hash: txHash })
+      .then((receipt) => {
+        for (const log of receipt.logs) {
+          try {
+            const decoded = decodeEventLog({
+              abi: launchType === "instant" ? instantLauncherAbi : factoryAbi,
+              data: log.data,
+              topics: log.topics,
+            });
+            if (decoded.eventName === "Launched" || decoded.eventName === "InstantLaunched") {
+              const token = (decoded.args as { token: `0x${string}` }).token;
+              autoVerifyToken(token);
+              router.push(`/token/${token}?launched=1`);
+              return;
+            }
+          } catch {
+            /* skip unrelated logs */
           }
-        } catch {
-          /* skip */
         }
-      }
-    });
-  }, [isSuccess, txHash, publicClient, router]);
+        setLaunchError(
+          "Launch confirmed but token address not found in receipt. Check Blockscout — your token may still be live.",
+        );
+      })
+      .catch(() => {
+        setLaunchError(
+          "Could not read transaction receipt. Check Blockscout — your token may still have launched.",
+        );
+      });
+  }, [isSuccess, txHash, publicClient, router, form.launchType]);
 
   const totalCurveFee = (form.bondingCurveFeeBps / 100).toFixed(2);
   const postGradCreatorShare = Math.round(form.postGradFeeBps / 100);
@@ -425,16 +508,17 @@ export default function LaunchWizard() {
   const canContinue =
     step === 0
       ? form.name.trim().length > 0 &&
+        form.name.trim().length <= MAX_NAME_LEN &&
         form.symbol.trim().length > 0 &&
+        form.symbol.trim().length <= MAX_SYMBOL_LEN &&
         (!form.isCharityLaunch ||
           (form.charityName.trim().length > 0 && isEthAddress(form.feeAddress)))
       : step === 1
         ? feeShareTotalBps(form.feeShare) <= 10_000 &&
           feeShareComplete &&
-          (form.feeDistribution !== "Creator" ||
-            isEthAddress(form.feeAddress) ||
-            form.isCharityLaunch) &&
-          (!form.isCharityLaunch || isEthAddress(form.feeAddress))
+          (form.isCharityLaunch
+            ? isEthAddress(form.feeAddress)
+            : form.feeDistribution !== "Creator" || isEthAddress(form.feeAddress))
         : true;
 
   return (
@@ -539,57 +623,18 @@ export default function LaunchWizard() {
                     </button>
 
                     {form.isCharityLaunch && (
-                      <div className="charity-launch-fields">
-                        <LaunchField label="Charity or cause name" hint="Required">
-                          <input
-                            value={form.charityName}
-                            onChange={(e) => patch({ charityName: e.target.value })}
-                            className="launch-input"
-                            placeholder="St. Jude Children's Research Hospital"
-                          />
-                        </LaunchField>
-                        <LaunchField label="Charity wallet" hint="Required · receives all creator fees">
-                          <input
-                            value={form.feeAddress}
-                            onChange={(e) => patch({ feeAddress: e.target.value.trim() })}
-                            className={`launch-input ${form.feeAddress && !isEthAddress(form.feeAddress) ? "launch-input-invalid" : ""}`}
-                            placeholder="0x… verified charity or org wallet"
-                          />
-                        </LaunchField>
-                        <LaunchField label="Charity website" hint="Optional">
-                          <input
-                            value={form.charityUrl}
-                            onChange={(e) => patch({ charityUrl: e.target.value.trim() })}
-                            className="launch-input"
-                            placeholder="https://…"
-                          />
-                        </LaunchField>
-                        <p className="launch-field-helper">
-                          90% of Uniswap LP fees and 100% of curve creator fees route to this wallet on-chain. The
-                          protocol&apos;s platform fee is separate and funds the $FURNACE flywheel.
-                        </p>
-                        {form.charityUrl && (
-                          <p className="launch-field-helper">
-                            {form.feeAddress ? (
-                              <>
-                                Confirm this wallet matches the address on their{" "}
-                                <a href={form.charityUrl} target="_blank" rel="noreferrer">
-                                  official crypto donation page ↗
-                                </a>
-                                .
-                              </>
-                            ) : (
-                              <>
-                                Many orgs use dynamic addresses via The Giving Block — copy the ETH wallet from their{" "}
-                                <a href={form.charityUrl} target="_blank" rel="noreferrer">
-                                  official crypto page ↗
-                                </a>{" "}
-                                before launching.
-                              </>
-                            )}
-                          </p>
-                        )}
-                      </div>
+                      <CharityCausePicker
+                        selectedId={selectedCauseId}
+                        charityName={form.charityName}
+                        charityUrl={form.charityUrl}
+                        feeAddress={form.feeAddress}
+                        onSelect={applyVerifiedCause}
+                        onClear={clearVerifiedCause}
+                        onManualChange={(fields) => {
+                          setSelectedCauseId(null);
+                          patch(fields);
+                        }}
+                      />
                     )}
                   </SectionCard>
 
@@ -599,18 +644,18 @@ export default function LaunchWizard() {
                   >
                     <div className="launch-fields">
                       <div className="launch-fields-row">
-                        <LaunchField label="Token name" hint={`${form.name.length}/32`} className="flex-1">
+                        <LaunchField label="Token name" hint={`${form.name.length}/${MAX_NAME_LEN}`} className="flex-1">
                           <input
-                            maxLength={32}
+                            maxLength={MAX_NAME_LEN}
                             value={form.name}
                             onChange={(e) => patch({ name: e.target.value })}
                             className="launch-input"
                             placeholder="ForgeCoin"
                           />
                         </LaunchField>
-                        <LaunchField label="Ticker" hint={`${form.symbol.length}/10`} className="launch-field-ticker">
+                        <LaunchField label="Ticker" hint={`${form.symbol.length}/${MAX_SYMBOL_LEN}`} className="launch-field-ticker">
                           <input
-                            maxLength={10}
+                            maxLength={MAX_SYMBOL_LEN}
                             value={form.symbol}
                             onChange={(e) => patch({ symbol: e.target.value.toUpperCase() })}
                             className="launch-input launch-input-ticker"
@@ -683,81 +728,96 @@ export default function LaunchWizard() {
                       </div>
                     </div>
 
-                    <div className="launch-block">
-                      <p className="launch-block-label">Staking</p>
-                      <div className="launch-pill-row">
-                        <button
-                          type="button"
-                          onClick={() => setStakingEnabled(false)}
-                          className={`launch-pill-btn ${!stakingEnabled ? "launch-pill-btn-active" : ""}`}
-                        >
-                          Off
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setStakingEnabled(true)}
-                          className={`launch-pill-btn ${stakingEnabled ? "launch-pill-btn-active" : ""}`}
-                        >
-                          Enable
-                        </button>
+                    {!form.isCharityLaunch && form.launchType === "curve" && (
+                      <div className="launch-block">
+                        <p className="launch-block-label">Staking</p>
+                        <div className="launch-pill-row">
+                          <button
+                            type="button"
+                            onClick={() => setStakingEnabled(false)}
+                            className={`launch-pill-btn ${!stakingEnabled ? "launch-pill-btn-active" : ""}`}
+                          >
+                            Off
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setStakingEnabled(true)}
+                            className={`launch-pill-btn ${stakingEnabled ? "launch-pill-btn-active" : ""}`}
+                          >
+                            Enable
+                          </button>
+                        </div>
+                        <p className="launch-field-helper">
+                          Optional. Spins up a staking pool after launch — curve trading fees can fund staker rewards.
+                        </p>
                       </div>
-                      <p className="launch-field-helper">
-                        Optional. Spins up a staking pool after launch — curve trading fees can fund staker rewards.
-                      </p>
-                    </div>
+                    )}
                   </SectionCard>
 
-                  <SectionCard title="Curve" hint="Presets set the graduation target and curve depth. Fine-tune the parameters below.">
-                    <div className="launch-profile-grid">
-                      {PROFILES.map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          onClick={() => selectProfile(p)}
-                          className={`launch-profile-card ${form.profile === p ? "launch-profile-card-active" : ""}`}
-                        >
-                          <span className="launch-profile-name">{p}</span>
-                          <span className="launch-profile-tag">{PROFILE_DEFAULTS[p].tag}</span>
-                          <span className="launch-profile-blurb">{PROFILE_CARDS[p].blurb}</span>
-                        </button>
-                      ))}
-                    </div>
+                  <SectionCard
+                    title={form.launchType === "instant" ? "Pool targets" : "Curve profile"}
+                    hint={
+                      form.launchType === "instant"
+                        ? "Set the starting and top market cap for your Uniswap V3 pool."
+                        : "On-chain graduation and curve depth are set by the profile preset you choose."
+                    }
+                  >
+                    {form.launchType === "curve" && (
+                      <div className="launch-profile-grid">
+                        {PROFILES.map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => selectProfile(p)}
+                            className={`launch-profile-card ${form.profile === p ? "launch-profile-card-active" : ""}`}
+                          >
+                            <span className="launch-profile-name">{p}</span>
+                            <span className="launch-profile-tag">{PROFILE_DEFAULTS[p].tag}</span>
+                            <span className="launch-profile-blurb">{PROFILE_CARDS[p].blurb}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
-                    <div className="launch-param-grid">
-                      <Slider
-                        label="Starting market cap"
-                        min={START_MIN}
-                        max={startMax(form.graduationMcap)}
-                        step={500}
-                        value={form.startingMcap}
-                        onChange={setStarting}
-                        display={`$${form.startingMcap.toLocaleString()}`}
-                      />
-                      <Slider
-                        label="Graduation market cap"
-                        min={20000}
-                        max={1000000}
-                        step={1000}
-                        value={form.graduationMcap}
-                        onChange={setGraduation}
-                        display={`$${form.graduationMcap.toLocaleString()}`}
-                      />
-                    </div>
-                    <p className="launch-field-helper" style={{ marginTop: 0 }}>
-                      Starting cap is the curve&apos;s floor and always stays below graduation — it scales as you
-                      move the graduation target.
-                    </p>
-
-                    <Slider
-                      label="Liquidity / market cap"
-                      min={50}
-                      max={95}
-                      value={form.liquidityRatio}
-                      onChange={(v) => patch({ liquidityRatio: v })}
-                      display={`${form.liquidityRatio}%`}
-                      ticks={[50, 65, 80, 95]}
-                      suffix="%"
-                    />
+                    {form.launchType === "curve" ? (
+                      <div className="launch-review-grid mt-4">
+                        <ReviewRow
+                          k="Graduation target"
+                          v={`≈ $${PROFILE_DEFAULTS[form.profile].graduationMcap.toLocaleString()}`}
+                        />
+                        <ReviewRow
+                          k="Starting liquidity"
+                          v={`≈ $${PROFILE_DEFAULTS[form.profile].startingMcap.toLocaleString()}`}
+                        />
+                        <ReviewRow k="Curve depth" v={`${PROFILE_DEFAULTS[form.profile].liquidityRatio}%`} />
+                      </div>
+                    ) : (
+                      <>
+                        <div className="launch-param-grid">
+                          <Slider
+                            label="Starting market cap"
+                            min={START_MIN}
+                            max={startMax(form.graduationMcap)}
+                            step={500}
+                            value={form.startingMcap}
+                            onChange={setStarting}
+                            display={`$${form.startingMcap.toLocaleString()}`}
+                          />
+                          <Slider
+                            label="Top market cap"
+                            min={20000}
+                            max={1000000}
+                            step={1000}
+                            value={form.graduationMcap}
+                            onChange={setGraduation}
+                            display={`$${form.graduationMcap.toLocaleString()}`}
+                          />
+                        </div>
+                        <p className="launch-field-helper" style={{ marginTop: 0 }}>
+                          Starting cap is the pool floor and stays below the top target.
+                        </p>
+                      </>
+                    )}
                   </SectionCard>
 
                   <SectionCard title="Fees" hint="The total trade fee is fixed at 1.50%. Choose where your share of the curve fees flows.">
@@ -911,11 +971,21 @@ export default function LaunchWizard() {
                       </>
                     )}
                     <ReviewRow k="Token" v={`${form.name || "—"} ($${form.symbol || "—"})`} />
-                    <ReviewRow k="Profile" v={form.profile} />
+                    {form.launchType === "curve" ? (
+                      <>
+                        <ReviewRow k="Profile" v={form.profile} />
+                        <ReviewRow
+                          k="Graduation target"
+                          v={`≈ $${PROFILE_DEFAULTS[form.profile].graduationMcap.toLocaleString()} (on-chain preset)`}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <ReviewRow k="Starting MCAP" v={`$${form.startingMcap.toLocaleString()}`} />
+                        <ReviewRow k="Top MCAP" v={`$${form.graduationMcap.toLocaleString()}`} />
+                      </>
+                    )}
                     <ReviewRow k="Token supply" v={supplyLabel(form.tokenSupply)} />
-                    <ReviewRow k="Starting MCAP" v={`$${form.startingMcap.toLocaleString()}`} />
-                    <ReviewRow k="Graduation MCAP" v={`$${form.graduationMcap.toLocaleString()}`} />
-                    <ReviewRow k="Liquidity ratio" v={`${form.liquidityRatio}%`} />
                     <ReviewRow k="Bonding curve fee" v={`${totalCurveFee}%`} />
                     <ReviewRow k="Post-grad creator share" v={`${postGradCreatorShare}% of pool fees`} />
                     <ReviewRow k="Anti-snipe guard" v={form.antiSnipe ? "On (90s · 1% cap)" : "Off"} />

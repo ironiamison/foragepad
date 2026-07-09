@@ -11,6 +11,7 @@ import { ImpactLiveDonations } from "@/components/impact/ImpactLiveDonations";
 import { ImpactFeaturedCauses } from "@/components/impact/ImpactFeaturedCauses";
 import { ImpactCauseDirectory } from "@/components/impact/ImpactCauseDirectory";
 import { ImpactFeaturedCampaigns } from "@/components/impact/ImpactFeaturedCampaigns";
+import { ImpactGivingBlockFooter } from "@/components/impact/ImpactGivingBlockFooter";
 
 export default function CharityPage() {
   return (
@@ -35,6 +36,8 @@ export default function CharityPage() {
             Start Fundraising
           </Link>
         </section>
+
+        <ImpactGivingBlockFooter />
       </main>
 
       <SiteFooter />
